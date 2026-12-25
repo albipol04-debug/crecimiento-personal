@@ -48,7 +48,11 @@ function editPlan(editing){
  <button type="button" class="wide" onclick="applyTimes()">Aplicar tiempos a todas</button>
  <details id="catalog"><summary>${drawing(18,54)}<span>Añadir ejercicios</span></summary>
  <input type="search" placeholder="Buscar por nombre" aria-label="Buscar ejercicio">
- <div id="choices">${catalog.map(([name,,hint],pose)=>`<button class="poseLine" type="button" onclick="appendMove(${pose})">${drawing(pose,92)}<span>${name}<small>${hint}</small></span><b>＋</b></button>`).join('')}</div>
+ <div id="choices">${catalog.map(([name,,hint],pose)=>`<div class="choice">
+ <button class="poseLine" type="button" aria-label="Añadir ${name}" onclick="appendMove(${pose})">${drawing(pose,92)}<span>${name}<small>${hint}</small></span></button>
+ <div class="quantity"><button type="button" aria-label="Quitar una repetición de ${name}" onclick="subtractMove(${pose})">−</button>
+ <output aria-live="polite" aria-label="Repeticiones de ${name}">0</output>
+ <button type="button" aria-label="Sumar una repetición de ${name}" onclick="appendMove(${pose})">+</button></div></div>`).join('')}</div>
  <button type="button" class="wide" onclick="closeCatalog()">Ver mi selección</button></details>
  <h3>Mis posiciones</h3><div id="order"></div>
  ${editing?'<button type="button" class="danger" onclick="removePlan()">'+(draft.id==='base'?'Restaurar rutina original':'Eliminar rutina')+'</button>':''}
@@ -83,7 +87,8 @@ function updateTotal(){
 function drawOrder(){
  Array.from($('choices').children).forEach((btn,idx)=>{
  const count=draft.items.filter(x=>x.pose===idx).length
- btn.querySelector('b').textContent=count?'×'+count:'＋'
+ btn.querySelector('output').textContent=count
+ btn.querySelector('.quantity button').disabled=count===0
  btn.classList.toggle('picked',!!count)
  })
  $('order').innerHTML=draft.items.map(({pose,work,rest},i)=>`<section class="ordered">
@@ -108,6 +113,11 @@ function applyTimes(){
  drawOrder()
 }
 
+function subtractMove(pose){
+ for(let i=draft.items.length-1;i>=0;i--){
+ if(draft.items[i].pose===pose){moveItem(i,0);return}
+ }
+}
 function appendMove(pose){
  if(!validTimes())return
  draft.items.push({pose,...times()})

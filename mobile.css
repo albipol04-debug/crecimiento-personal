@@ -111,3 +111,8 @@ main>details.finished{margin:0 0 16px}
 .savedNotes p{white-space:pre-wrap;overflow-wrap:anywhere}
 
 .personalTab{width:100%;margin-bottom:14px;border-radius:22px}.personalTab:not(.active){background:white;box-shadow:0 2px 6px #17333908}
+#modal:before{display:none}
+#sheetGrip{display:flex;position:sticky;top:-23px;z-index:4;min-height:36px;width:100%;margin:-23px auto 4px;padding:0;background:white;touch-action:none;cursor:grab;border-radius:0}
+#sheetGrip:before{content:'';width:46px;height:5px;border-radius:5px;background:#b8c5c6}
+#sheetGrip:active{cursor:grabbing;transform:none}
+#modal{overscroll-behavior:contain}

@@ -133,6 +133,7 @@ function newBook(editing=false){
 function note(dictate=false,photo=''){
  const personal=current===journalID
  editor(personal?'Nueva reflexión':'Nuevo apunte','<textarea rows="7" id="text" '+(photo?'':'required')+' placeholder="'+(personal?'Escribe lo que estás pensando…':'¿Qué has aprendido?')+'"></textarea>'+(photo?'<img src="'+photo+'">':'')+'<p id="status"></p>',text=>save(personal?make('reflection',{text,photo}):make('note',{text,photo,book:current})))
+ if(!photo)trackText('new-'+current)
  if(!dictate&&!photo)$('text').focus()
  if(photo){
  const image=form.querySelector('img')
@@ -151,7 +152,8 @@ function note(dictate=false,photo=''){
  rec.lang='es-ES';rec.interimResults=true;rec.continuous=true
  const field=$('text')
  rec.onstart=()=>{status.innerHTML='<button type="button" onclick="voice.stop()">Detener dictado</button>';field.readOnly=true}
- rec.onresult=e=>field.value=Array.from(e.results,r=>r[0].transcript).join(' ')
+ const prior=field.value.trim()
+ rec.onresult=e=>field.value=(prior?prior+' ':'')+Array.from(e.results,r=>r[0].transcript).join(' ')
  rec.onend=()=>{field.readOnly=false;status.textContent=field.value?'Revisa el texto antes de guardar.':'Usa el micrófono del teclado para dictar.'}
  rec.start()
 }
@@ -169,7 +171,7 @@ function edit(id){
  const r=rows.find(x=>x.id===id)
  const isNote=['note','reflection'].includes(r.type)
  editor('Editar','<textarea id="text" rows="6" '+(r.photo?'':'required')+'>'+esc(r.text)+'</textarea>',text=>save({...r,text}))
- if(isNote){personalAI.addMedia(r.photo);addReview()}
+ if(isNote){trackText('edit-'+id);personalAI.addMedia(r.photo);addReview()}
 }
 function erase(id){if(confirm('¿Eliminar esta entrada?'))save({id},true)}
 function backup(){
@@ -177,3 +179,4 @@ function backup(){
  a.href=URL.createObjectURL(new Blob([JSON.stringify(rows)],{type:'application/json'}))
  a.download='mi-crecimiento.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
 }
+

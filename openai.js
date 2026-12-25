@@ -1,7 +1,7 @@
 const personalAI=(()=>{
  let token=''
  function settings(){
- form.innerHTML=`<h2>Configuración</h2><p>OpenAI · GPT-6 Luna</p><div style="font-size:14px;margin-bottom:10px">Modo económico para textos, portadas y manuscritos. Archivos de audio con GPT-4o mini Transcribe.</div>
+ form.innerHTML=`<h2>Configuración</h2><p>OpenAI · GPT-6 Luna</p><div style="font-size:14px;margin-bottom:10px">Tarifa Flex para textos, portadas y manuscritos. Puede tardar más o no estar disponible. Archivos de audio con GPT-4o mini Transcribe.</div>
  <small>${token?'Clave de sesión activa':'Sin clave de sesión'}</small>
  <label style="display:block;margin-top:12px">Clave API de OpenAI<input id="apiSecret" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="sk-…"></label>
  <div style="font-size:14px;line-height:1.55">Usa una clave propia y restringida. Se pierde al recargar o cerrar. Una clave en el navegador puede quedar expuesta a scripts. No se guarda en tus datos ni en las copias.</div>
@@ -24,8 +24,8 @@ const personalAI=(()=>{
  if(!token)throw Error('Activa una clave en Configuración.')
  const headers={Authorization:'Bearer '+token}
  if(!audio)headers['Content-Type']='application/json'
- const res=await fetch('https://api.openai.com/v1/'+(audio?'audio/transcriptions':'chat/completions'),{method:'POST',headers,body:audio?body:JSON.stringify(body),redirect:'error',credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(60000)})
- if(!res.ok)throw Error(({401:'Clave no válida. Revísala en Configuración.',403:'La clave no tiene permiso para esta función.',429:'Revisa el saldo o los límites de la API.',413:'El archivo es demasiado grande.'})[res.status]||'OpenAI no pudo procesar la solicitud.')
+ const res=await fetch('https://api.openai.com/v1/'+(audio?'audio/transcriptions':'chat/completions'),{method:'POST',headers,body:audio?body:JSON.stringify(body),redirect:'error',credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(audio?60000:900000)})
+ if(!res.ok)throw Error(({401:'Clave no válida. Revísala en Configuración.',403:'La clave no tiene permiso para esta función.',429:'Capacidad temporalmente agotada o límite de API alcanzado. Prueba más tarde.',413:'El archivo es demasiado grande.'})[res.status]||'OpenAI no pudo procesar la solicitud.')
  const data=await res.json()
  const text=(audio?data.text:data.choices?.[0]?.message?.content)?.trim()
  if(!text)throw Error('No se obtuvo texto.')
@@ -33,7 +33,7 @@ const personalAI=(()=>{
  }
  function ask(prompt,image,json=false){
  const content=image?[{type:'text',text:prompt},{type:'image_url',image_url:{url:image}}]:prompt
- return request({model:'gpt-6-luna',reasoning_effort:'none',store:false,messages:[{role:'user',content}],...(json?{response_format:{type:'json_object'}}:{})})
+ return request({model:'gpt-6-luna',service_tier:'flex',reasoning_effort:'none',store:false,messages:[{role:'user',content}],...(json?{response_format:{type:'json_object'}}:{})})
  }
  function addMedia(image){
  if(!token)return
@@ -67,4 +67,5 @@ const personalAI=(()=>{
  window.addEventListener('pagehide',()=>{token='';const input=document.getElementById('apiSecret');if(input)input.value=''})
  return {settings,ask,addMedia,active:()=>!!token}
 })()
+
 

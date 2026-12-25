@@ -16,7 +16,11 @@ function landscape(book=false){
  <path fill="#ed7453" d="M24 -48L34 -51 39 15 33 11 28 17Z"/></g>`:''}</svg>`
 }
 function library(){
- const books=all('book'),book=books.find(b=>b.id===current)||books.find(b=>b.id===localStorage.getItem('selectedBook'))||books[0]
+ const archived=completedBooks().filter(b=>b.archived)
+ const recover=archived.length?'<button class="recover" onclick="recoverBooks()">'+icon('archive-restore')+'Recuperar libro ('+archived.length+')</button>':''
+ const books=all('book').filter(b=>!b.archived),book=books.find(b=>b.id===current)||books.find(b=>b.id===localStorage.getItem('selectedBook'))||books[0]
+ if(!book)current=null
+ if(!book&&archived.length)return recover+'<section class="welcome card">'+landscape(true)+'<div><h2>Todos tus libros están leídos</h2><p>Puedes consultar los apuntes en Progreso o recuperar un libro para seguir escribiendo.</p><button class="active wide" onclick="newBook()">Añadir otro libro</button><button class="wide" style="margin-top:10px" onclick="show(2)">Ver libros leídos</button></div></section>'
  if(!book)return `<section class="welcome card">${landscape(true)}<div><h2>Tu diario de lectura</h2><p>Empieza con el libro que tienes entre manos. Guarda tus ideas y descubre cuánto lees cada día.</p><button class="active wide" onclick="newBook()">${icon('plus')}Añadir mi primer libro</button></div></section>
  <h2>Para empezar</h2><section class="card"><button class="line" onclick="show(1)">${icon('timer')}<span>Estiramientos<small>Elige o crea tu rutina</small></span>${icon('chevron-right')}</button><button class="line" onclick="show(2)">${icon('chart-no-axes-column-increasing')}<span>Proyección anual<small>Descubre el efecto de leer a diario</small></span>${icon('chevron-right')}</button></section>`
  current=book.id
@@ -24,9 +28,10 @@ function library(){
  const notes=all('note').filter(r=>r.book===current),records=all('pages'),mine=records.filter(r=>r.book===current)
  const today=mine.find(r=>r.day===dayKey())?.count||0
  const total=pageStats(records).totals.get(dayKey())||0
- return `<div class="row shelf"><div id="tabs">${books.map(b=>`<button aria-pressed="${current===b.id}" class="${current===b.id?'active':''}" onclick="current='${b.id}';show()"><span>${esc(b.text)}</span></button>`).join('')}</div><button aria-label="Añadir libro" onclick="newBook()">${icon('plus')}</button></div>
+ return `${recover}<div class="row shelf"><div id="tabs">${books.map(b=>`<button aria-pressed="${current===b.id}" class="${current===b.id?'active':''}" onclick="current='${b.id}';show()"><span>${esc(b.text)}</span></button>`).join('')}</div><button aria-label="Añadir libro" onclick="newBook()">${icon('plus')}</button></div>
  <section class="card book">
  <header>${book.cover?'<img alt="Portada" src="'+book.cover+'">':'<div class="cover"></div>'}<div><h2>${esc(book.text)}</h2><small>${esc(book.author)||'En lectura'}</small></div><button aria-label="Editar libro" onclick="newBook(true)">${icon('pencil')}</button></header>
+ <button class="markRead" onclick="setRead(current,true)">${icon('check-circle')}Leído</button>
  <div class="row"><div><strong>${today} pág. hoy</strong><small>${fmt(total)} entre todos tus libros</small></div><button class="active" onclick="recordPages(current)">${icon(today?'pencil':'plus')}${today?'Editar':'Anotar'} páginas</button></div>
  ${mine.length?`<details><summary>Historial · ${fmt(pageStats(mine).total)} páginas</summary>${mine.map(r=>`<button class="line" onclick="recordPages(current,'${r.day}')"><span>${date(r.time)}</span>${r.count} pág.</button>`).join('')}</details>`:''}</section>
  <h2>Nuevo apunte</h2>
@@ -45,7 +50,7 @@ function progressView(){
  if(r.type==='note')v[2]++
  history.set(key,v)
  }
- return `${streakCard(sessions)}<section class="forecast card pad"><b>${s.total?'Proyección anual':'Ejemplo · 10 páginas al día'}</b><strong>${fmt((s.average||10)*365)} <span>páginas</span></strong>
+ return `${readShelf()}${streakCard(sessions)}<section class="forecast card pad"><b>${s.total?'Proyección anual':'Ejemplo · 10 páginas al día'}</b><strong>${fmt((s.average||10)*365)} <span>páginas</span></strong>
  <p>${s.total?'Si lees a diario las '+fmt(s.average,2)+' páginas que promedias en tus días de lectura.':'Registra tus páginas para calcular tu ritmo personal.'}</p>
  ${s.total?'<div>Con los días sin lectura desde tu primer registro, <strong>'+fmt(s.actual*365)+' pág. al año</strong>.</div>':'<button onclick="show(0)">Ir a Lectura</button>'}</section>
  <h2>Últimos 7 días</h2><section class="card pad"><strong>${fmt(values.reduce((a,b)=>a+b,0))} páginas</strong><small>Todos los libros</small>
@@ -53,4 +58,44 @@ function progressView(){
  <h2>Desde el inicio</h2><div class="stats">${[[fmt(s.total),'Páginas'],[history.size,'Días activos'],[notes.length,'Apuntes'],[duration(sessions.reduce((a,r)=>a+r.ms,0)),'Ejercicio']].map(([v,t])=>'<div class="card pad"><strong>'+v+'</strong><small>'+t+'</small></div>').join('')}</div>
  ${history.size?'<h2>Actividad</h2><section class="card">'+[...history].map(([d,[p,m,n]])=>'<div class="log">'+d+'<small>'+[p&&p+' pág.',m&&duration(m)+' de ejercicio',n&&n+(n===1?' apunte':' apuntes')].filter(Boolean).join(' · ')+'</small></div>').join('')+'</section>':''}
  <p><small>Los datos se guardan en este navegador. Si los borras, perderás el historial.</small></p><button class="wide" onclick="backup()">${icon('download')}Descargar copia de mis datos</button>`
+}
+
+function completedBooks(){
+ return all('book').filter(b=>b.finishedAt).sort((a,b)=>b.finishedAt-a.finishedAt)
+}
+async function setRead(id,archive){
+ const book=rows.find(b=>b.type==='book'&&b.id===id)
+ if(!book)return
+ const old=current
+ current=archive?null:id
+ try{
+ await save({...book,archived:archive,finishedAt:book.finishedAt||Date.now()})
+ if(!archive&&page!==0)show(0)
+ }catch{
+ current=old
+ alert('No se pudo actualizar el libro. Vuelve a intentarlo.')
+ }
+}
+function recoverBooks(){
+ stopReading()
+ const books=completedBooks().filter(b=>b.archived)
+ form.innerHTML='<h2 tabindex="-1" autofocus>Recuperar libro</h2><p>Elige un libro para volver a escribir en su diario.</p>'+
+ books.map(b=>`<button type="button" class="line" onclick="modal.close();setRead('${b.id}',false)"><span>${esc(b.text)}<small>${esc(b.author)} · ${date(b.finishedAt)}</small></span>↗</button>`).join('')+
+ '<button type="button" class="wide" onclick="modal.close()">Cancelar</button>'
+ form.onsubmit=e=>e.preventDefault()
+ modal.showModal();modal.scrollTop=0
+}
+function readShelf(){
+ const books=completedBooks()
+ return `<h2>Logros de lectura</h2><details class="card finished"><summary>Libros leídos · ${books.length}</summary>
+ ${books.map(b=>`<details class="readBook" ontoggle="readNotes(this,'${b.id}')"><summary>${b.cover?'<img loading="lazy" src="'+b.cover+'" alt="">':''}<span>${esc(b.text)}<small>${esc(b.author)}</small><small>Leído el ${date(b.finishedAt).toLowerCase()}</small></span></summary>
+ <button class="wide" onclick="setRead('${b.id}',false)">${b.archived?'Recuperar libro':'Abrir en Lectura'}</button>
+ <div class="savedNotes"></div></details>`).join('')||'<p>Pulsa «Leído» en un libro para guardar aquí tus aprendizajes.</p>'}
+ </details>`
+}
+function readNotes(panel,id){
+ const target=panel.querySelector('.savedNotes')
+ if(!panel.open){target.replaceChildren();return}
+ const notes=all('note').filter(n=>n.book===id)
+ target.innerHTML=notes.map(n=>`<section><small>${date(n.time)}</small><p>${esc(n.text)}</p>${n.photo?'<img loading="lazy" alt="Foto del apunte" src="'+n.photo+'">':''}</section>`).join('')||'<p>Todavía no hay apuntes.</p>'
 }

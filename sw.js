@@ -1,7 +1,7 @@
-const cacheName='mi-crecimiento-v21'
+const cacheName='mi-crecimiento-v22'
 const root=self.registration.scope
 self.addEventListener('install',event=>event.waitUntil(
- caches.open(cacheName).then(cache=>cache.addAll(['./','design.js?v=17','mobile.css?v=20','streak.js','icons.js','routine.js?v=20','signals.js','plans.js?v=21','pages.js?v=14','listen.js','openai.js?v=15','review.js?v=10','app.js?v=21','manifest.webmanifest','logo180.png','logo192.png','logo512.png',...Array.from({length:37},(_,i)=>'poses/'+i+'.svg')]))
+ caches.open(cacheName).then(cache=>cache.addAll(['./','design.js?v=22','mobile.css?v=22','streak.js','icons.js','routine.js?v=20','signals.js','plans.js?v=21','pages.js?v=14','listen.js','openai.js?v=15','review.js?v=10','app.js?v=21','manifest.webmanifest','logo180.png','logo192.png','logo512.png',...Array.from({length:37},(_,i)=>'poses/'+i+'.svg')]))
 ))
 self.addEventListener('activate',event=>event.waitUntil(self.clients.claim()))
 self.addEventListener('fetch',event=>{

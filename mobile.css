@@ -98,3 +98,14 @@ dialog footer{bottom:calc(-20px - env(safe-area-inset-bottom));z-index:2}
 #mobility .metrics{font-variant-numeric:tabular-nums}
 
 .past{margin-bottom:12px}.past .wide,.past .row{margin-top:12px}.past details{box-shadow:none;padding:0;margin:6px 0 0}.past summary{color:var(--accent);font-size:14px}.past .thumbs img{margin:0!important}.past .thumbs{gap:6px}
+
+.recover{margin-bottom:13px;font-size:14px}
+.markRead{margin-top:13px;width:100%}
+main>details.finished{margin:0 0 16px}
+.finished summary{display:flex;align-items:center;gap:12px}
+.finished summary:after{margin-left:auto}
+.readBook,.savedNotes section{border-top:1px solid var(--rule)}
+.readBook summary img{width:44px;height:62px;object-fit:cover}
+.readBook summary span{min-width:0}
+.savedNotes section{padding-top:10px;margin-top:12px}
+.savedNotes p{white-space:pre-wrap;overflow-wrap:anywhere}

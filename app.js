@@ -49,10 +49,8 @@ function show(n=page){
  if(selected)$('tabs').scrollLeft=selected.offsetLeft-$('tabs').offsetLeft
  if(current)mountReader()
  }else if(n===1){
-  view.innerHTML=heading+'<label>Nombre del ejercicio<input id="exercise" placeholder="Ej. Estiramientos" oninput="timer.name=this.value;persist()"></label><div id="clock"></div><section class="row"><button class="active" onclick="toggleTimer()">'+(timer.start?'Pausar':timer.ms?'Continuar':'Iniciar')+'</button><button onclick="finish()">Guardar</button><button onclick="resetTimer()">Reiniciar</button></section><article>'+historyList(all('exercise'))+'</article>'
- $('exercise').value=timer.name;tick()
-
- mountRoutine()
+  view.innerHTML=heading+'<article>'+historyList(all('exercise'))+'</article>'
+  mountRoutine()
  }else view.innerHTML=heading+progressView()
   const config=document.createElement('button')
  config.setAttribute('aria-label','Configuración')
@@ -173,23 +171,6 @@ function edit(id){
  if(isNote){personalAI.addMedia(r.photo);addReview()}
 }
 function erase(id){if(confirm('¿Eliminar esta entrada?'))save({id},true)}
-const key='crecimiento.timer',empty=()=>({start:0,ms:0,name:''})
-let timer=JSON.parse(localStorage.getItem(key))||empty()
-function persist(){localStorage.setItem(key,JSON.stringify(timer))}
-function elapsed(){return timer.ms+(timer.start?Date.now()-timer.start:0)}
-function tick(){if($('clock'))$('clock').textContent=duration(elapsed())}
-setInterval(tick,250)
-function toggleTimer(){
- if(timer.start){timer.ms=elapsed();timer.start=0}else timer.start=Date.now()
- persist();show()
-}
-function resetTimer(){if(confirm('¿Descartar el tiempo actual?')){timer=empty();persist();show()}}
-async function finish(){
- if(elapsed()<1000)return alert('Registra al menos un segundo.')
- if(timer.start)toggleTimer()
- try{await save(make('exercise',{routine:'free',text:timer.name.trim()||'Ejercicio',ms:timer.ms}));timer=empty();persist();show()}
- catch{alert('No se pudo guardar la sesión.')}
-}
 function backup(){
  const a=document.createElement('a')
  a.href=URL.createObjectURL(new Blob([JSON.stringify(rows)],{type:'application/json'}))

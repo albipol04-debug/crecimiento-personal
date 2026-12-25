@@ -23,10 +23,7 @@ function mountRoutine(){
  const box=document.createElement('section')
  box.id='mobility'
  h.after(box)
- const free=document.createElement('details')
- free.innerHTML='<summary>Cronómetro libre</summary>'
- while(box.nextSibling&&box.nextSibling.tagName!=='ARTICLE')free.append(box.nextSibling)
- box.after(free);free.open=!!(timer.start||timer.ms);if(free.open&&!run)box.before(free);if(all('exercise').length)free.insertAdjacentHTML('afterend','<h2>Sesiones recientes</h2>')
+ if(all('exercise').length)box.insertAdjacentHTML('afterend','<h2>Sesiones recientes</h2>')
  previous=''
  drawRoutine()
 }
@@ -90,6 +87,7 @@ function drawRoutine(){
 }
 
 function storeRun(){
+ if(run?.start)signalStep(routineState());else silenceGuide()
  if(run)localStorage.setItem(routineKey,JSON.stringify(run))
  else localStorage.removeItem(routineKey)
  previous=''
@@ -103,14 +101,14 @@ async function keepAwake(){
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)keepAwake()})
 function beginRoutine(){
- if(timer.start)toggleTimer()
+ enableSignals()
  done=false
  view.scrollTop=0;run={plan:structuredClone(plan()),start:Date.now(),ms:0,id:crypto.randomUUID()}
  storeRun();keepAwake()
 }
 function pauseRoutine(){
  if(run.start){run.ms+=Date.now()-run.start;run.start=0;lock?.release()}
- else{run.start=Date.now();keepAwake()}
+ else{enableSignals();run.start=Date.now();keepAwake()}
  storeRun()
 }
 function stopRoutine(){
@@ -118,6 +116,7 @@ function stopRoutine(){
 }
 async function completeRoutine(){
  if(saving||!db||!run)return
+ silenceGuide()
  saving=true
  try{
  const selected=run.plan||basePlan
@@ -132,6 +131,5 @@ async function completeRoutine(){
 }
 setInterval(()=>{if(run?.start&&db){
  if(Date.now()-run.start+run.ms>=planMs(run.plan||basePlan))completeRoutine()
- else drawRoutine()
+ else {signalStep(routineState());drawRoutine()}
 }},200)
-

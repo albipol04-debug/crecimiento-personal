@@ -10,7 +10,7 @@ req.onerror=()=>view.textContent='No se pudo abrir el almacenamiento local. Revi
 req.onsuccess=()=>{
  db=req.result
  const read=db.transaction('records').objectStore('records').getAll()
- read.onsuccess=()=>{rows=read.result;show()}
+ read.onsuccess=()=>{rows=read.result;show(location.hash==='#progreso'?2:location.hash==='#ejercicios'||run?1:0)}
 }
 function save(record,remove=false){
  return new Promise((resolve,reject)=>{
@@ -38,6 +38,7 @@ function historyList(list){
 function show(n=page){
  if(!db)return
  page=n
+ window.scrollTo(0,0)
  document.querySelectorAll('nav button').forEach((b,i)=>b.classList.toggle('active',i===page))
  if(n===0){
  const books=all('book').reverse(),book=books.find(b=>b.id===current)||books.at(-1)
@@ -52,6 +53,7 @@ function show(n=page){
  const notes=all('note'),sessions=all('exercise'),days=new Set([...notes,...sessions].map(r=>date(r.time)))
  view.innerHTML='<h1>Progreso</h1><header><h2>'+days.size+(days.size===1?' día':' días')+' con actividad</h2></header><article><b>Lectura</b><p>'+all('book').length+(all('book').length===1?' libro':' libros')+' · '+notes.length+(notes.length===1?' apunte':' apuntes')+'</p><b>Ejercicios</b><p>'+sessions.length+(sessions.length===1?' sesión':' sesiones')+' · '+duration(sessions.reduce((a,r)=>a+r.ms,0))+'</p></article><h2>Últimos días</h2>'+[...days].sort((a,b)=>Math.max(...rows.filter(r=>date(r.time)===b).map(r=>r.time))-Math.max(...rows.filter(r=>date(r.time)===a).map(r=>r.time))).slice(0,7).map(d=>'<article><b>'+d+'</b><p>'+notes.filter(r=>date(r.time)===d).length+ ' de lectura · '+sessions.filter(r=>date(r.time)===d).length+' de ejercicio</p></article>').join('')+'<small>Datos guardados solo en este navegador. Si borras sus datos, perderás el historial.</small><p><button onclick="backup()">Descargar copia de mis datos</button></p>'
  }
+ if(n===1)mountRoutine()
  lucide.createIcons()
 }
 function editor(title,fields,submit){

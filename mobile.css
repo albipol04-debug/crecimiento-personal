@@ -52,3 +52,40 @@ main{height:calc(100dvh - 92px - env(safe-area-inset-bottom));overflow-y:auto;sc
 .week span{display:grid;place-items:center;aspect-ratio:1;width:min(100%,34px);margin:4px auto 0;background:var(--bg);border-radius:50%;font-weight:600;font-size:14px}
 .week .checked span{background:var(--accent);color:white}.week .today span{outline:2px solid #d97439;outline-offset:1px}
 .streak p{font-size:15px}.streak summary{margin-top:8px}.streak{padding-bottom:10px}.monthbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;font-size:14px}.monthbar button{font-size:22px;padding:0;width:44px}.streak details small{margin:10px 0}
+#mobility header>div{width:100%}#chosen{display:block;width:100%;margin:6px 0;padding:12px 8px;border:0;border-radius:12px;background:var(--bg);color:var(--ink);font:600 18px system-ui}
+.metrics{display:flex;justify-content:space-around;text-align:center;margin:15px 0;font-size:21px;font-weight:650}
+.planButtons{margin-top:9px}.planButtons button{padding-inline:6px}
+.poseLine{display:flex;align-items:center;text-align:left;width:100%;gap:10px;padding:8px 0;background:none;color:var(--ink);border-radius:0;border-bottom:1px solid var(--rule)}
+.poseLine img{margin:0!important;flex:none}.poseLine span{flex:1}.poseLine a{padding:10px;color:var(--accent)}
+.poseLine[aria-pressed=true]{background:var(--soft)}.poseLine b{color:var(--accent);padding:4px}
+.controls{display:flex;align-items:end;gap:4px;padding-top:6px}.controls label{font-size:11px;min-width:0}.controls input{padding:8px 3px;text-align:center;min-height:44px;margin:4px 0 0}.controls button{padding:0;width:42px;font-size:20px;flex:none}
+.ordered{padding-bottom:12px}.ordered .poseLine{border:0}.ordered+.ordered{border-top:1px solid var(--rule)}
+dialog footer{position:sticky;bottom:-20px;background:white;padding:12px 0 4px;box-shadow:0 -8px 12px white}
+dialog footer b{display:block;color:var(--muted);font-size:14px;text-align:center;margin-bottom:8px}
+dialog .wide{margin:12px 0}.danger,.finish{background:none;color:#ac402c;width:100%;margin-top:5px}
+.playing{text-align:center;padding:0 0 12px}.playing h2{margin:12px 0}
+#countRing{display:grid;place-items:center;margin:auto;width:164px;height:164px;border-radius:50%}
+#countRing div{width:144px;line-height:144px;font-size:42px;background:white;border-radius:50%;font-variant-numeric:tabular-nums}
+#mobility .row button{padding-inline:4px}
+@media(max-height:790px){.playing img{max-width:145px}#countRing{zoom:.8}.playing h2{margin:6px 0}}
+@media(max-width:360px){dialog{padding-inline:12px}.controls button{width:38px}#mobility .row button{font-size:13px}}
+
+#choose summary,#catalog summary{display:flex;align-items:center;gap:10px;background:var(--bg);border-radius:16px;padding:10px;font-size:17px}
+#choose summary span,#catalog summary span{flex:1}
+#choose summary img,#catalog summary img{margin:0!important}
+.thumbs{display:flex;gap:3px;margin-top:8px;flex-wrap:wrap}
+#catalog{scroll-margin:10px}
+#choices{max-height:39dvh;overflow:auto;overscroll-behavior:contain}
+#choices button.picked{background:#e8f6f1}
+#choices .poseLine{padding:10px 4px;gap:6px}
+#choices .poseLine small{font-size:12px}
+#catalog input{margin-bottom:0}
+#order{padding-bottom:8px}
+dialog footer{bottom:calc(-20px - env(safe-area-inset-bottom));z-index:2}
+#mobility #choose{margin-top:5px}
+@media(max-width:360px){#choices img{width:72px!important}}
+#choose img{height:auto;object-fit:contain;box-shadow:none;border-radius:8px}
+#choose .thumbs img{margin:0!important}
+#choose span{min-width:0}
+#choose summary{min-height:64px}
+#mobility .metrics{font-variant-numeric:tabular-nums}

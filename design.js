@@ -18,7 +18,7 @@ function landscape(book=false){
 function library(){
  const books=all('book'),book=books.find(b=>b.id===current)||books.find(b=>b.id===localStorage.getItem('selectedBook'))||books[0]
  if(!book)return `<section class="welcome card">${landscape(true)}<div><h2>Tu diario de lectura</h2><p>Empieza con el libro que tienes entre manos. Guarda tus ideas y descubre cuánto lees cada día.</p><button class="active wide" onclick="newBook()">${icon('plus')}Añadir mi primer libro</button></div></section>
- <h2>Para empezar</h2><section class="card"><button class="line" onclick="show(1)">${icon('timer')}<span>Movilidad para escalada<small>Rutina guiada · 24 min</small></span>${icon('chevron-right')}</button><button class="line" onclick="show(2)">${icon('chart-no-axes-column-increasing')}<span>Proyección anual<small>Descubre el efecto de leer a diario</small></span>${icon('chevron-right')}</button></section>`
+ <h2>Para empezar</h2><section class="card"><button class="line" onclick="show(1)">${icon('timer')}<span>Estiramientos<small>Elige o crea tu rutina</small></span>${icon('chevron-right')}</button><button class="line" onclick="show(2)">${icon('chart-no-axes-column-increasing')}<span>Proyección anual<small>Descubre el efecto de leer a diario</small></span>${icon('chevron-right')}</button></section>`
  current=book.id
  localStorage.setItem('selectedBook',current)
  const notes=all('note').filter(r=>r.book===current),records=all('pages'),mine=records.filter(r=>r.book===current)

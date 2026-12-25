@@ -1,0 +1,119 @@
+const extraMoves=[
+ ['Mariposa sentada','Junta las plantas de los pies y relaja las rodillas hacia los lados.'],
+ ['Estiramiento en V','Sentado, separa las piernas e inclínate un poco hacia delante.'],
+ ['Pinza sentada','Alarga la espalda y lleva las manos hacia las piernas sin forzar.'],
+ ['Esfinge','Boca abajo, apoya los antebrazos y eleva suavemente el pecho.'],
+ ['Gato','A cuatro apoyos, redondea la espalda al soltar el aire.'],
+ ['Vaca','A cuatro apoyos, abre el pecho y deja bajar suavemente el abdomen.'],
+ ['Puente de glúteos','Boca arriba, flexiona las rodillas y eleva la pelvis con los pies apoyados.'],
+ ['Rodillas al pecho','Tumbado boca arriba, acerca las dos rodillas al pecho sin tirar del cuello.'],
+ ['Extensión de hombros','De pie, entrelaza las manos detrás de la espalda y alarga los brazos.'],
+ ['Flexión de pie','Dobla suavemente las rodillas y relaja el tronco hacia delante.']
+]
+const catalog=[...positions,...extraMoves.map(([name,hint])=>[name,null,hint])]
+const basePlan={type:'plan',id:'base',text:'Movilidad para escalada',rounds:2,items:positions.map((_,pose)=>({pose,work:30,rest:10}))}
+const plans=()=>[all('plan').find(p=>p.id==='base')||basePlan,...all('plan').filter(p=>p.id!=='base')]
+const plan=()=>plans().find(p=>p.id===localStorage.getItem('stretchPlan'))||plans()[0]
+const roundSeconds=p=>p.items.reduce((s,x)=>s+x.work+x.rest,0)
+const planMs=p=>roundSeconds(p)*p.rounds*1000
+const prettyTime=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0')
+function choosePlan(id){
+ localStorage.setItem('stretchPlan',id)
+ done=false;drawRoutine()
+}
+function planView(){
+ const p=plan()
+ return `<header>${landscape()}<div><small>Mis entrenamientos</small>
+ <details id="choose"><summary>${drawing(p.items[0].pose,60)}<span>${esc(p.text)}</span></summary>
+ ${plans().map(o=>`<button class="poseLine" aria-pressed="${p.id===o.id}" onclick="choosePlan('${o.id}')"><span>${esc(o.text)}<small>${prettyTime(planMs(o)/1000)} · ${o.items.length} posiciones</small><span class="thumbs">${o.items.slice(0,4).map(x=>drawing(x.pose,54)).join('')}</span></span>${p.id===o.id?'✓':''}</button>`).join('')}
+ </details>
+ <div class="metrics"><div>${p.items.length}<small>Posiciones</small></div><div>${p.rounds}<small>Series</small></div><div>${prettyTime(planMs(p)/1000)}<small>Min : seg</small></div></div></div></header>
+ ${done?'<p role="status">'+(done===2?'Sesión parcial guardada.':'¡Rutina completada y guardada!')+'</p>':''}
+ <button class="active wide" onclick="beginRoutine()">Empezar rutina</button>
+ <div class="row planButtons"><button onclick="editPlan(true)">Editar rutina</button><button onclick="editPlan(false)">＋ Crear rutina</button></div>
+ <details><summary>Ver posiciones y tiempos</summary>
+ ${p.items.map(({pose,work,rest},i)=>`<div class="poseLine">${drawing(pose,64)}<span>${i+1}. ${esc(catalog[pose][0])}<small>${work} s · Descanso ${rest} s</small></span>${catalog[pose][1]?'<a aria-label="Ver vídeo" target="_blank" rel="noopener" href="'+link(catalog[pose][1])+'">↗</a>':''}</div>`).join('')}
+ <small>Los enlaces abren las demostraciones de Hooper’s Beta. Muévete sin dolor y sin forzar.</small></details>`
+}
+let draft
+function editPlan(editing){
+ draft=editing?structuredClone(plan()):make('plan',{text:'',rounds:1,items:[]})
+ const first=draft.items[0]||{work:30,rest:10}
+ form.innerHTML=`<h2 tabindex="-1" autofocus>${editing?'Editar rutina':'Nueva rutina'}</h2>
+ <label>Nombre<input id="planTitle" maxlength="80" required placeholder="Ej. Movilidad de mañana"></label>
+ <div class="row"><label>Series<input id="rounds" type="number" inputmode="numeric" min="1" max="99" required value="${draft.rounds}"></label>
+ <label>Ejercicio (s)<input id="work" type="number" inputmode="numeric" min="1" max="3600" required value="${first.work}"></label>
+ <label>Descanso (s)<input id="rest" type="number" inputmode="numeric" min="0" max="3600" required value="${first.rest}"></label></div>
+ <small>Los tiempos se aplican al añadir posiciones. También puedes cambiarlos una a una.</small>
+ <button type="button" class="wide" onclick="applyTimes()">Aplicar tiempos a todas</button>
+ <details id="catalog"><summary>${drawing(18,54)}<span>Añadir ejercicios</span></summary>
+ <input type="search" placeholder="Buscar por nombre" aria-label="Buscar ejercicio">
+ <div id="choices">${catalog.map(([name,,hint],pose)=>`<button class="poseLine" type="button" onclick="appendMove(${pose})">${drawing(pose,92)}<span>${name}<small>${hint}</small></span><b>＋</b></button>`).join('')}</div>
+ <button type="button" class="wide" onclick="closeCatalog()">Ver mi selección</button></details>
+ <h3>Mis posiciones</h3><div id="order"></div>
+ ${editing?'<button type="button" class="danger" onclick="removePlan()">'+(draft.id==='base'?'Restaurar rutina original':'Eliminar rutina')+'</button>':''}
+ <footer><b id="total" aria-live="polite"></b><div class="row"><button type="button" onclick="modal.close()">Cancelar</button><button id="savePlan" class="active">Guardar</button></div></footer>`
+ $('planTitle').value=draft.text
+ const normalize=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+ $('catalog').querySelector('input').oninput=e=>Array.from($('choices').children).forEach((b,i)=>b.hidden=!normalize(catalog[i][0]).includes(normalize(e.target.value)))
+ $('catalog').ontoggle=()=>{if($('catalog')?.open)$('catalog').scrollIntoView({block:'start'})}
+ form.oninput=updateTotal
+ modal.addEventListener('close',()=>{form.oninput=null},{once:true})
+ form.onsubmit=async e=>{
+ e.preventDefault()
+ draft.text=$('planTitle').value.trim()
+ if(!draft.text||!draft.items.length)return alert('Añade un nombre y al menos un ejercicio.')
+ if(plans().some(p=>p.id!==draft.id&&p.text.toLowerCase()===draft.text.toLowerCase()))return alert('Ya existe una rutina con ese nombre.')
+ draft.time=Date.now()
+ try{localStorage.setItem('stretchPlan',draft.id);done=false;await save(draft);modal.close()}catch{alert('No se pudo guardar la rutina.')}
+ }
+ drawOrder()
+ modal.showModal();modal.scrollTop=0
+}
+async function removePlan(){
+ if(!confirm(draft.id==='base'?'¿Restaurar los ejercicios y tiempos originales?':'¿Eliminar esta rutina? Se conservarán tus sesiones.'))return
+ await save(draft,true);modal.close()
+}
+function updateTotal(){
+ if(!$('rounds'))return
+ draft.rounds=Number($('rounds').value)
+ $('total').textContent=draft.items.length+' posiciones · '+prettyTime(planMs(draft)/1000)+' en total'
+ $('savePlan').disabled=!draft.items.length
+}
+function drawOrder(){
+ Array.from($('choices').children).forEach((btn,idx)=>{
+ const count=draft.items.filter(x=>x.pose===idx).length
+ btn.querySelector('b').textContent=count?'×'+count:'＋'
+ btn.classList.toggle('picked',!!count)
+ })
+ $('order').innerHTML=draft.items.map(({pose,work,rest},i)=>`<section class="ordered">
+ <div class="poseLine">${drawing(pose,54)}<strong>${i+1}. ${esc(catalog[pose][0])}</strong></div>
+ <div class="controls">
+ ${['work','rest'].map(k=>`<label>${k==='work'?'Activo':'Pausa'} (s)<input type="number" inputmode="numeric" required min="${k==='work'?1:0}" max="3600" value="${k==='work'?work:rest}" oninput="draft.items[${i}].${k}=Number(this.value)"></label>`).join('')}
+ <button type="button" aria-label="Subir posición" ${i?'':'disabled'} onclick="moveItem(${i},-1)">↑</button>
+ <button type="button" aria-label="Bajar posición" ${i<draft.items.length-1?'':'disabled'} onclick="moveItem(${i},1)">↓</button>
+ <button type="button" aria-label="Quitar posición" onclick="moveItem(${i},0)">×</button></div></section>`).join('')||'<p>Elige tu primera posición del catálogo.</p>'
+ updateTotal()
+}
+function moveItem(i,dir){
+ const [x]=draft.items.splice(i,1)
+ if(dir)draft.items.splice(i+dir,0,x)
+ drawOrder()
+}
+function validTimes(){return $('work').reportValidity()&&$('rest').reportValidity()}
+function times(){return {work:Number($('work').value),rest:Number($('rest').value)}}
+function applyTimes(){
+ if(!validTimes())return
+ draft.items.forEach(x=>Object.assign(x,times()))
+ drawOrder()
+}
+
+function appendMove(pose){
+ if(!validTimes())return
+ draft.items.push({pose,...times()})
+ drawOrder()
+}
+function closeCatalog(){
+ $('catalog').open=false
+ $('catalog').scrollIntoView({block:'start'})
+}

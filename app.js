@@ -117,6 +117,7 @@ function newBook(editing=false){
 
 function note(dictate=false,photo=''){
  editor('Nuevo apunte','<textarea rows="7" id="text" '+(photo?'':'required')+' placeholder="¿Qué has aprendido?"></textarea>'+(photo?'<img src="'+photo+'">':'')+'<p id="status"></p>',text=>save(make('note',{text,photo,book:current})))
+ addReview()
  if(!dictate)return
  const Speech=window.SpeechRecognition||window.webkitSpeechRecognition
  const status=$('status')
@@ -142,7 +143,9 @@ async function photo(file,cover=false){
 }
 function edit(id){
  const r=rows.find(x=>x.id===id)
+ const isNote=r.type==='note'
  editor('Editar','<textarea id="text" rows="6" '+(r.photo?'':'required')+'>'+esc(r.text)+'</textarea>',text=>save({...r,text}))
+ if(isNote)addReview()
 }
 function erase(id){if(confirm('¿Eliminar esta entrada?'))save({id},true)}
 const key='crecimiento.timer',empty=()=>({start:0,ms:0,name:''})

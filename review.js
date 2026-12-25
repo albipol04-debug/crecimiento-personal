@@ -37,7 +37,7 @@ function addReview(){
  result.readOnly=true
  try{
  const options={expectedInputs:[{type:'text',languages:['es']}],expectedOutputs:[{type:'text',languages:['es']}]}
- if(!window.LanguageModel||await LanguageModel.availability(options)!=='available')throw Error()
+ if(!window.LanguageModel||await Promise.race([LanguageModel.availability(options),new Promise(resolve=>setTimeout(()=>resolve('timeout'),3000))])!=='available')throw Error()
  if(id!==version)return
  status.textContent='Revisando en tu dispositivo…'
  const model=await LanguageModel.create(options)

@@ -1,7 +1,7 @@
 const personalAI=(()=>{
  let token=''
  function settings(){
- form.innerHTML=`<h2>Configuración</h2><p>OpenAI</p>
+ form.innerHTML=`<h2>Configuración</h2><p>OpenAI · GPT-6 Luna</p><div style="font-size:14px;margin-bottom:10px">Modo económico para textos, portadas y manuscritos. Archivos de audio con GPT-4o mini Transcribe.</div>
  <small>${token?'Clave de sesión activa':'Sin clave de sesión'}</small>
  <label style="display:block;margin-top:12px">Clave API de OpenAI<input id="apiSecret" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="sk-…"></label>
  <div style="font-size:14px;line-height:1.55">Usa una clave propia y restringida. Se pierde al recargar o cerrar. Una clave en el navegador puede quedar expuesta a scripts. No se guarda en tus datos ni en las copias.</div>
@@ -33,7 +33,7 @@ const personalAI=(()=>{
  }
  function ask(prompt,image,json=false){
  const content=image?[{type:'text',text:prompt},{type:'image_url',image_url:{url:image}}]:prompt
- return request({model:'gpt-4.1-mini',store:false,messages:[{role:'user',content}],...(json?{response_format:{type:'json_object'}}:{})})
+ return request({model:'gpt-6-luna',reasoning_effort:'none',store:false,messages:[{role:'user',content}],...(json?{response_format:{type:'json_object'}}:{})})
  }
  function addMedia(image){
  if(!token)return
@@ -67,3 +67,4 @@ const personalAI=(()=>{
  window.addEventListener('pagehide',()=>{token='';const input=document.getElementById('apiSecret');if(input)input.value=''})
  return {settings,ask,addMedia,active:()=>!!token}
 })()
+

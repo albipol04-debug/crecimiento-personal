@@ -59,10 +59,11 @@ function mountPages(n){
  <b style="color:#ffdc89">Lectura · Todos los libros</b>
  <p style="font-size:16px;margin-bottom:0">${s.total?'Si lees cada día a tu ritmo':'Ejemplo con 10 páginas al día'}</p>
  <div style="font: bold 43px Georgia">${fmt(daily*365)} <span style="font:18px Georgia">páginas al año</span></div>
- ${s.total?`<p style="font:14px/1.5 system-ui">${fmt(s.total)} páginas en ${s.dates.length} días de lectura · ${fmt(daily,2)} pág. por día de lectura.</p>
+ ${s.total?`<p style="font:14px/1.5 system-ui">${fmt(s.total)} páginas en ${s.dates.length} ${s.dates.length===1?"día":"días"} de lectura · ${fmt(daily,2)} pág. por día de lectura.</p>
  <div style="border-top:1px solid #ffffff44;padding-top:12px">Con tu frecuencia actual · <strong>${fmt(s.actual*365)} pág. al año</strong></div>
  <div style="font-size:13px;margin-top:6px">${fmt(s.actual,2)} pág. al día contando los días sin registro desde el primero. Ambas estimaciones usan 365 días.</div>`:'<p>Registra tus páginas en Lectura para ver tu propia estimación.</p>'}
  </section>
  <p>Hoy · ${fmt(today)} páginas entre todos tus libros</p>
  ${s.total?'<details><summary>Totales por día</summary>'+s.dates.reverse().map(d=>'<p>'+date(new Date(d+'T12:00:00'))+' · '+fmt(s.totals.get(d))+' pág.</p>').join('')+'</details>':''}`)
 }
+

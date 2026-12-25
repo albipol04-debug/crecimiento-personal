@@ -10,7 +10,7 @@ req.onerror=()=>view.textContent='No se pudo abrir el almacenamiento local. Revi
 req.onsuccess=()=>{
  db=req.result
  const read=db.transaction('records').objectStore('records').getAll()
- read.onsuccess=()=>{rows=read.result;show(location.hash==='#progreso'?2:location.hash==='#ejercicios'||run?1:0)}
+ read.onsuccess=()=>{rows=read.result;show(location.hash==='#progreso'?2:location.hash==='#ejercicios'?1:location.hash==='#lectura'?0:run?1:0)}
 }
 function save(record,remove=false){
  return new Promise((resolve,reject)=>{
@@ -39,30 +39,27 @@ function show(n=page){
  stopReading()
  if(!db)return
  page=n
- window.scrollTo(0,0)
+ history.replaceState(null,'','#'+['lectura','ejercicios','progreso'][n]);view.scrollTop=0
  document.querySelectorAll('nav button').forEach((b,i)=>b.classList.toggle('active',i===page))
+
+ const heading='<div class="date">'+new Date().toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'}).replace(/^./,c=>c.toUpperCase())+'</div><h1>'+['Mis libros','Ejercicios','Progreso'][n]+'</h1>'
  if(n===0){
- const books=all('book').reverse(),book=books.find(b=>b.id===current)||books.at(-1)
- current=book?.id
- view.innerHTML='<h1>Mis libros</h1><section class="row"><div id="tabs">'+books.map(b=>'<button class="'+(current===b.id?'active':'')+'" onclick="current=\''+b.id+'\';show()">'+esc(b.text)+'</button>').join('')+'</div><button style="flex:none" aria-label="Añadir libro" onclick="newBook()">'+icon('plus')+'</button></section>'+
- (book?'<header>'+(book.cover?'<img alt="Portada" src="'+book.cover+'">':'<div class="cover"></div>')+'<div><h2>'+esc(book.text)+'</h2><small>'+esc(book.author)+'</small></div><button aria-label="Editar libro" onclick="newBook(true)">'+icon('pencil')+'</button></header><article>'+(historyList(all('note').filter(r=>r.book===current))||'<p>¿Qué has aprendido hoy?</p>')+'</article><section class="row"><button class="active" onclick="note(true)">'+icon('mic')+'Dictar</button><button onclick="note()">'+icon('pen-line')+'Escribir</button><label class="button">'+icon('camera')+'Cámara<input hidden type="file" accept="image/*" capture="environment" onchange="photo(this.files[0])"></label></section>':'<header><div class="cover"></div><h2>Tu diario de lectura</h2></header><p>Añade el libro que estás leyendo para guardar tus primeras ideas.</p><button class="active" onclick="newBook()">Añadir mi primer libro</button>')
- document.querySelector('#tabs .active')?.scrollIntoView({block:'nearest',inline:'nearest'})
+ view.innerHTML=heading+library()
+ const selected=view.querySelector('#tabs .active')
+ if(selected)$('tabs').scrollLeft=selected.offsetLeft-$('tabs').offsetLeft
+ if(current)mountReader()
  }else if(n===1){
- view.innerHTML='<h1>Ejercicios</h1><label>Nombre del ejercicio<input id="exercise" placeholder="Ej. Estiramientos" oninput="timer.name=this.value;persist()"></label><div id="clock"></div><section class="row"><button class="active" onclick="toggleTimer()">'+(timer.start?'Pausar':timer.ms?'Continuar':'Iniciar')+'</button><button onclick="finish()">Guardar</button><button onclick="resetTimer()">Reiniciar</button></section><article>'+historyList(all('exercise'))+'</article>'
+  view.innerHTML=heading+'<label>Nombre del ejercicio<input id="exercise" placeholder="Ej. Estiramientos" oninput="timer.name=this.value;persist()"></label><div id="clock"></div><section class="row"><button class="active" onclick="toggleTimer()">'+(timer.start?'Pausar':timer.ms?'Continuar':'Iniciar')+'</button><button onclick="finish()">Guardar</button><button onclick="resetTimer()">Reiniciar</button></section><article>'+historyList(all('exercise'))+'</article>'
  $('exercise').value=timer.name;tick()
- }else{
- const notes=all('note'),sessions=all('exercise'),days=new Set([...notes,...sessions,...all('pages')].map(r=>date(r.time)))
- view.innerHTML='<h1>Progreso</h1><header><h2>'+days.size+(days.size===1?' día':' días')+' con actividad</h2></header><article><b>Lectura</b><p>'+all('book').length+(all('book').length===1?' libro':' libros')+' · '+notes.length+(notes.length===1?' apunte':' apuntes')+'</p><b>Ejercicios</b><p>'+sessions.length+(sessions.length===1?' sesión':' sesiones')+' · '+duration(sessions.reduce((a,r)=>a+r.ms,0))+'</p></article><h2>Últimos días</h2>'+[...days].sort((a,b)=>Math.max(...rows.filter(r=>date(r.time)===b).map(r=>r.time))-Math.max(...rows.filter(r=>date(r.time)===a).map(r=>r.time))).slice(0,7).map(d=>'<article><b>'+d+'</b><p>'+notes.filter(r=>date(r.time)===d).length+' apuntes · '+all('pages').filter(r=>date(r.time)===d).reduce((a,r)=>a+r.count,0)+' pág. · '+sessions.filter(r=>date(r.time)===d).length+' de ejercicio</p></article>').join('')+'<small>Datos guardados solo en este navegador. Si borras sus datos, perderás el historial.</small><p><button onclick="backup()">Descargar copia de mis datos</button></p>'
- }
- if(n===1)mountRoutine()
- else mountPages(n)
- if(n===0&&current)mountReader()
- const config=document.createElement('button')
+
+ mountRoutine()
+ }else view.innerHTML=heading+progressView()
+  const config=document.createElement('button')
  config.setAttribute('aria-label','Configuración')
  config.style.cssText='float:right;margin-left:6px'
  config.innerHTML=icon('settings')+(personalAI.active()?' IA':'')
  config.onclick=personalAI.settings
- view.prepend(config)
+ view.prepend(config);if(window.installButton?.isConnected===false&&!window.installedLocally)view.append(window.installButton)
  lucide.createIcons()
 }
 function editor(title,fields,submit){

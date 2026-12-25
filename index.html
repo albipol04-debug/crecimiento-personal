@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="apple-touch-icon" href="logo180.png">
 <link rel="icon" href="logo180.png">
 <link rel="manifest" href="./manifest.webmanifest">
-<meta name="theme-color" content="#174b3a">
+<meta name="theme-color" content="#f2f5f6">
 <meta name="mobile-web-app-capable" content="yes">
 <script>
 if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js')
@@ -12,9 +12,9 @@ window.addEventListener('beforeinstallprompt',event=>{
  const button=document.createElement('button')
  button.textContent='Instalar Mi crecimiento'
  button.style.cssText='display:flex;margin:14px auto 0'
- document.body.prepend(button)
- button.onclick=async()=>{await event.prompt();button.remove()}
- window.addEventListener('appinstalled',()=>button.remove(),{once:true})
+ button.id='install';window.installButton=button;document.getElementById('view').append(button)
+ button.onclick=async()=>{await event.prompt();button.remove();window.installedLocally=true}
+ window.addEventListener('appinstalled',()=>{button.remove();window.installedLocally=true},{once:true})
 })
 </script>
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -30,45 +30,10 @@ window.addEventListener('beforeinstallprompt',event=>{
 <meta name="twitter:card" content="summary_large_image">
 <script src="ocr.js" defer></script>
 <title>Mi crecimiento</title>
-<style>
-*{box-sizing:border-box}
-body{margin:auto;max-width:560px;background:#fffdf7;color:#20352e;font:15px system-ui}
-main{padding:26px 18px 125px}
-h1,h2{font-family:Georgia;margin:0 0 18px}
-h2{font-size:23px;margin:0}
-button,.button{font:600 13px system-ui;color:#205943;background:#e6efe7;border:none;border-radius:13px;min-height:44px;padding:10px;display:inline-flex;align-items:center;justify-content:center;gap:6px;cursor:pointer}
-.active{background:#22644f;color:white}
-svg{width:18px;height:18px;flex:none}
-.row,nav,header{display:flex;align-items:center;gap:7px}
-.row>*{flex:1}
-#tabs{min-width:0;flex:1;display:flex;overflow:auto;gap:7px}
-#tabs button{flex:none;max-width:75%;overflow-wrap:anywhere}
-header{gap:15px;padding:24px 0;border-bottom:1px solid #dfe4dc}
-.cover{flex:none;width:50px;height:70px;border-radius:2px 6px 6px 2px;background:linear-gradient(90deg,#0002,transparent 11%),radial-gradient(circle at 50% 65%,#f6ce7b 0 18%,transparent 19%),repeating-radial-gradient(circle at 50% 65%,#eac274 0 1px,#174d40 1px 5px)}
-article{margin:24px 0;overflow-wrap:anywhere}
-small,b{color:#22644f}
-b{display:flex;align-items:center;gap:6px;font-size:13px}
-p,summary{font:18px/1.5 Georgia;white-space:pre-wrap;overflow-wrap:anywhere;margin:12px 0}
-summary{cursor:pointer;list-style:none}
-summary:after{content:' •••';font:12px system-ui;color:#658579}
-nav{position:fixed;bottom:0;background:#fffdf7;width:100%;max-width:560px;border-top:1px solid #dfe4dc;padding:10px 0 calc(12px + env(safe-area-inset-bottom))}
-nav button{flex:1;flex-direction:column;background:none;color:#65736c}
-nav .active{color:#22644f;background:none}
-nav svg{width:23px;height:23px}
-dialog{background:#fffdf7;color:inherit;width:min(94%,440px);border:none;border-radius:20px;padding:20px}
-dialog::backdrop{background:#10291e66}
-input,textarea{width:100%;font:16px system-ui;padding:12px;border:1px solid #bacdc1;border-radius:10px;margin:8px 0 15px}
-img{max-width:100%;border-radius:10px}
-#clock{font:48px monospace;text-align:center;padding:35px 0}
-header div{overflow-wrap:anywhere;min-width:0}
-@media(max-width:370px){.row button,.button{flex-direction:column;padding:8px 4px}}
-header img{width:60px;height:85px;object-fit:cover} header button{margin-left:auto;flex:none} input[hidden]{display:none} </style>
+<link rel="stylesheet" href="mobile.css">
 <main id="view">Abriendo tu cuaderno…</main>
 <nav><button onclick="show(0)"><i data-lucide="book-open"></i>Lectura</button><button onclick="show(1)"><i data-lucide="timer"></i>Ejercicios</button><button onclick="show(2)"><i data-lucide="chart-no-axes-column-increasing"></i>Progreso</button></nav>
 <dialog id="modal"><form id="form"></form></dialog>
-<script src="icons.js"></script><script src="routine.js?v=5"></script><script src="pages.js"></script><script src="listen.js"></script><script src="openai.js?v=12"></script><script src="review.js?v=10"></script><script src="app.js?v=13"></script></html>
-
-
-
+<script src="design.js"></script><script src="icons.js"></script><script src="routine.js?v=14"></script><script src="pages.js?v=14"></script><script src="listen.js"></script><script src="openai.js?v=12"></script><script src="review.js?v=10"></script><script src="app.js?v=14"></script></html>
 
 

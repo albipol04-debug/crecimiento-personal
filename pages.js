@@ -37,33 +37,3 @@ function recordPages(book,day=dayKey()){
  }
  modal.showModal()
 }
-function mountPages(n){
- const records=all('pages'),s=pageStats(records)
- const today=s.totals.get(dayKey())||0
- if(n===0&&current){
- const mine=records.filter(r=>r.book===current)
- const count=mine.find(r=>r.day===dayKey())?.count||0
- view.querySelector('header').insertAdjacentHTML('afterend',`
- <section style="margin-top:16px;background:#eef3e9;border-radius:16px;padding:14px">
- <div class="row"><div><b>Hoy en este libro</b><h2>${count} ${count===1?'página':'páginas'}</h2></div>
- <button class="active" onclick="recordPages(current)">${count?'Editar páginas':'Anotar páginas'}</button></div>
- <small style="display:block;margin-top:10px">Hoy entre todos los libros · ${fmt(today)} pág.</small>
- ${s.total?'<button style="width:100%;margin-top:8px" onclick="show(2)">Si lees a diario · '+fmt(s.average*365)+' pág. al año →</button>':''}
- </section>
- ${mine.length?'<details><summary>Historial de páginas · '+fmt(mine.reduce((a,r)=>a+r.count,0))+' en total</summary>'+mine.map(r=>'<button style="display:block;width:100%;margin:5px 0" onclick="recordPages(current,\''+r.day+'\')">'+date(r.time)+' · '+r.count+' pág.</button>').join('')+'</details>':''}`)
- }
- if(n!==2)return
- const daily=s.average||10
- view.querySelector('h1').insertAdjacentHTML('afterend',`
- <section style="padding:20px;border-radius:18px;background:#174b3a;color:#fffdf7">
- <b style="color:#ffdc89">Lectura · Todos los libros</b>
- <p style="font-size:16px;margin-bottom:0">${s.total?'Si lees cada día a tu ritmo':'Ejemplo con 10 páginas al día'}</p>
- <div style="font: bold 43px Georgia">${fmt(daily*365)} <span style="font:18px Georgia">páginas al año</span></div>
- ${s.total?`<p style="font:14px/1.5 system-ui">${fmt(s.total)} páginas en ${s.dates.length} ${s.dates.length===1?"día":"días"} de lectura · ${fmt(daily,2)} pág. por día de lectura.</p>
- <div style="border-top:1px solid #ffffff44;padding-top:12px">Con tu frecuencia actual · <strong>${fmt(s.actual*365)} pág. al año</strong></div>
- <div style="font-size:13px;margin-top:6px">${fmt(s.actual,2)} pág. al día contando los días sin registro desde el primero. Ambas estimaciones usan 365 días.</div>`:'<p>Registra tus páginas en Lectura para ver tu propia estimación.</p>'}
- </section>
- <p>Hoy · ${fmt(today)} páginas entre todos tus libros</p>
- ${s.total?'<details><summary>Totales por día</summary>'+s.dates.reverse().map(d=>'<p>'+date(new Date(d+'T12:00:00'))+' · '+fmt(s.totals.get(d))+' pág.</p>').join('')+'</details>':''}`)
-}
-

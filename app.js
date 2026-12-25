@@ -1,0 +1,123 @@
+const $=id=>document.getElementById(id), view=$('view'), modal=$('modal'), form=$('form')
+const esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+const icon=name=>'<i data-lucide="'+name+'"></i>'
+const date=t=>new Date(t).toLocaleDateString('es-ES',{dateStyle:'full'}).replace(/^./,c=>c.toUpperCase())
+const duration=ms=>[ms/3600000,ms/60000%60,ms/1000%60].map(n=>String(Math.floor(n)).padStart(2,'0')).join(':')
+let db,rows=[],page=0,current,voice
+const req=indexedDB.open('crecimiento-personal-v1',1)
+req.onupgradeneeded=()=>req.result.createObjectStore('records',{keyPath:'id'})
+req.onerror=()=>view.textContent='No se pudo abrir el almacenamiento local. Revisa los permisos del navegador.'
+req.onsuccess=()=>{
+ db=req.result
+ const read=db.transaction('records').objectStore('records').getAll()
+ read.onsuccess=()=>{rows=read.result;show()}
+}
+function save(record,remove=false){
+ return new Promise((resolve,reject)=>{
+ const tx=db.transaction('records','readwrite'), store=tx.objectStore('records')
+ if(remove)store.delete(record.id)
+ else store.put(record)
+ tx.onabort=reject
+ tx.oncomplete=()=>{
+ rows=rows.filter(r=>r.id!==record.id)
+ if(!remove)rows.push(record)
+ show();resolve()
+ }
+ })
+}
+const make=(type,data)=>({type,id:crypto.randomUUID(),time:Date.now(),...data})
+const all=type=>rows.filter(r=>r.type===type).sort((a,b)=>b.time-a.time)
+function historyList(list){
+ let last=''
+ return list.map(r=>{
+ const day=date(r.time),heading=day===last?'':'<b>'+icon('calendar-days')+day+'</b>'
+ last=day
+ return heading+'<details><summary>'+esc(r.text)+(r.photo?'<img alt="Apunte" src="'+r.photo+'">':'')+(r.ms?' · '+duration(r.ms):'')+'</summary><button onclick="edit(\''+r.id+'\')">Editar</button> <button onclick="erase(\''+r.id+'\')">Eliminar</button></details>'
+ }).join('')
+}
+function show(n=page){
+ if(!db)return
+ page=n
+ document.querySelectorAll('nav button').forEach((b,i)=>b.classList.toggle('active',i===page))
+ if(n===0){
+ const books=all('book').reverse(),book=books.find(b=>b.id===current)||books.at(-1)
+ current=book?.id
+ view.innerHTML='<h1>Mis libros</h1><section class="row"><div id="tabs">'+books.map(b=>'<button class="'+(current===b.id?'active':'')+'" onclick="current=\''+b.id+'\';show()">'+esc(b.text)+'</button>').join('')+'</div><button style="flex:none" aria-label="Añadir libro" onclick="newBook()">'+icon('plus')+'</button></section>'+
+ (book?'<header><div class="cover"></div><div><h2>'+esc(book.text)+'</h2><small>'+esc(book.author)+'</small></div></header><article>'+(historyList(all('note').filter(r=>r.book===current))||'<p>¿Qué has aprendido hoy?</p>')+'</article><section class="row"><button class="active" onclick="note(true)">'+icon('mic')+'Dictar</button><button onclick="note()">'+icon('pen-line')+'Escribir</button><label class="button">'+icon('scan-line')+'Foto<input hidden type="file" accept="image/*" onchange="photo(this.files[0])"></label></section>':'<header><div class="cover"></div><h2>Tu diario de lectura</h2></header><p>Añade el libro que estás leyendo para guardar tus primeras ideas.</p><button class="active" onclick="newBook()">Añadir mi primer libro</button>')
+ document.querySelector('#tabs .active')?.scrollIntoView({block:'nearest',inline:'nearest'})
+ }else if(n===1){
+ view.innerHTML='<h1>Ejercicios</h1><label>Nombre del ejercicio<input id="exercise" placeholder="Ej. Estiramientos" oninput="timer.name=this.value;persist()"></label><div id="clock"></div><section class="row"><button class="active" onclick="toggleTimer()">'+(timer.start?'Pausar':timer.ms?'Continuar':'Iniciar')+'</button><button onclick="finish()">Guardar</button><button onclick="resetTimer()">Reiniciar</button></section><article>'+historyList(all('exercise'))+'</article>'
+ $('exercise').value=timer.name;tick()
+ }else{
+ const notes=all('note'),sessions=all('exercise'),days=new Set([...notes,...sessions].map(r=>date(r.time)))
+ view.innerHTML='<h1>Progreso</h1><header><h2>'+days.size+' días con actividad</h2></header><article><b>Lectura</b><p>'+all('book').length+' libros · '+notes.length+' apuntes</p><b>Ejercicios</b><p>'+sessions.length+' sesiones · '+duration(sessions.reduce((a,r)=>a+r.ms,0))+'</p></article><h2>Últimos días</h2>'+[...days].sort((a,b)=>Math.max(...rows.filter(r=>date(r.time)===b).map(r=>r.time))-Math.max(...rows.filter(r=>date(r.time)===a).map(r=>r.time))).slice(0,7).map(d=>'<article><b>'+d+'</b><p>'+notes.filter(r=>date(r.time)===d).length+' apuntes · '+sessions.filter(r=>date(r.time)===d).length+' sesiones</p></article>').join('')+'<small>Datos guardados solo en este navegador. Si borras sus datos, perderás el historial.</small><p><button onclick="backup()">Descargar copia de mis datos</button></p>'
+ }
+ lucide.createIcons()
+}
+function editor(title,fields,submit){
+ form.innerHTML='<h2>'+title+'</h2>'+fields+'<div class="row"><button type="button" onclick="modal.close()">Cancelar</button><button class="active">Guardar</button></div>'
+ modal.showModal()
+ form.onsubmit=async e=>{
+ e.preventDefault()
+ const text=$('text').value.trim()
+ if(!text&&$('text').required)return alert('Escribe algo antes de guardar.')
+ try{await submit(text);modal.close()}catch{alert('No se pudo guardar. Comprueba el espacio disponible.')}
+ }
+}
+function newBook(){
+ editor('Añadir libro','<input required id="text" placeholder="Título"><input id="author" placeholder="Autor (opcional)">',text=>{
+ const b=make('book',{text,author:$('author').value.trim()});current=b.id;return save(b)
+ })
+}
+function note(dictate=false,photo=''){
+ editor('Nuevo apunte','<textarea rows="7" id="text" '+(photo?'':'required')+' placeholder="¿Qué has aprendido?"></textarea>'+(photo?'<img src="'+photo+'">':'')+'<p id="status"></p>',text=>save(make('note',{text,photo,book:current})))
+ if(!dictate)return
+ const Speech=window.SpeechRecognition||window.webkitSpeechRecognition
+ const status=$('status')
+ status.textContent='Si el dictado no está disponible, utiliza el micrófono del teclado.'
+ if(!Speech)return
+ const rec=voice=new Speech()
+ rec.lang='es-ES';rec.interimResults=true;rec.continuous=true
+ const field=$('text')
+ rec.onstart=()=>{status.innerHTML='<button type="button" onclick="voice.stop()">Detener dictado</button>';field.readOnly=true}
+ rec.onresult=e=>field.value=Array.from(e.results,r=>r[0].transcript).join(' ')
+ rec.onend=()=>{field.readOnly=false;status.textContent=field.value?'Revisa el texto antes de guardar.':'Usa el micrófono del teclado para dictar.'}
+ rec.start()
+}
+modal.onclose=()=>{voice?.abort();voice=null}
+async function photo(file){
+ if(!file)return
+ try{
+ const img=await createImageBitmap(file),scale=Math.min(1,1800/Math.max(img.width,img.height)),canvas=document.createElement('canvas')
+ canvas.width=img.width*scale;canvas.height=img.height*scale
+ canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height)
+ img.close();note(false,canvas.toDataURL('image/jpeg',.85))
+ }catch{alert('No se pudo abrir la imagen. Prueba con un JPEG.')}
+}
+function edit(id){
+ const r=rows.find(x=>x.id===id)
+ editor('Editar','<textarea id="text" rows="6" '+(r.photo?'':'required')+'>'+esc(r.text)+'</textarea>',text=>save({...r,text}))
+}
+function erase(id){if(confirm('¿Eliminar esta entrada?'))save({id},true)}
+const key='crecimiento.timer',empty=()=>({start:0,ms:0,name:''})
+let timer=JSON.parse(localStorage.getItem(key))||empty()
+function persist(){localStorage.setItem(key,JSON.stringify(timer))}
+function elapsed(){return timer.ms+(timer.start?Date.now()-timer.start:0)}
+function tick(){if($('clock'))$('clock').textContent=duration(elapsed())}
+setInterval(tick,250)
+function toggleTimer(){
+ if(timer.start){timer.ms=elapsed();timer.start=0}else timer.start=Date.now()
+ persist();show()
+}
+function resetTimer(){if(confirm('¿Descartar el tiempo actual?')){timer=empty();persist();show()}}
+async function finish(){
+ if(elapsed()<1000)return alert('Registra al menos un segundo.')
+ if(timer.start)toggleTimer()
+ try{await save(make('exercise',{text:timer.name.trim()||'Ejercicio',ms:timer.ms}));timer=empty();persist();show()}
+ catch{alert('No se pudo guardar la sesión.')}
+}
+function backup(){
+ const a=document.createElement('a')
+ a.href=URL.createObjectURL(new Blob([JSON.stringify(rows)],{type:'application/json'}))
+ a.download='mi-crecimiento.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+}

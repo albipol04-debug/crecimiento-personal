@@ -1,3 +1,4 @@
+const drawing=(i,w)=>'<img src="poses/'+i+'.svg" alt="'+steps[i][0]+'" style="width:'+w+'px;vertical-align:middle;margin:5px auto;max-width:100%">'
 const moves=[
  ['Postura del niño',223,'Lleva la cadera hacia los talones y alarga los brazos.'],
  ['Perro boca abajo',351,'Eleva la cadera y alterna la flexión de las rodillas.'],
@@ -33,7 +34,7 @@ function drawRoutine(){
  box.innerHTML='<header style="padding-top:0"><img src="logo180.png" alt=""><div><h2>Movilidad para escalada</h2><small>10 ejercicios · 13 posiciones · 6:30</small></div></header>'+
  (done?'<p role="status">¡Rutina completada y guardada!</p>':'')+
  '<p>20 s por posición y 10 s de descanso. Cada lado tiene su propio turno.</p><button class="active" style="width:100%" onclick="beginRoutine()">Empezar rutina</button><details><summary>Ver las 13 posiciones</summary>'+
- steps.map(([name,t],i)=>'<a style="display:block;color:#22644f;padding:10px 0" target="_blank" rel="noopener" href="'+link(t)+'">'+(i+1)+'. '+name+' ↗</a>').join('')+'</details><small>Adaptación de <a style="color:inherit" href="'+link(0)+'" target="_blank" rel="noopener">Hooper’s Beta en YouTube</a>. Muévete sin dolor y sin forzar.</small><hr style="border:0;border-top:1px solid #dfe4dc;margin:22px 0">'
+ steps.map(([name,t],i)=>'<a style="display:block;color:#22644f;padding:10px 0" target="_blank" rel="noopener" href="'+link(t)+'">'+drawing(i,68)+' '+(i+1)+'. '+name+' ↗</a>').join('')+'</details><small>Adaptación de <a style="color:inherit" href="'+link(0)+'" target="_blank" rel="noopener">Hooper’s Beta en YouTube</a>. Muévete sin dolor y sin forzar.</small><hr style="border:0;border-top:1px solid #dfe4dc;margin:22px 0">'
  return
  }
  const seconds=Math.floor((run.ms+(run.start?Date.now()-run.start:0))/1000)
@@ -48,7 +49,7 @@ function drawRoutine(){
  }
  previous=phase
  const [name,t,hint]=steps[i]
- box.innerHTML='<div style="text-align:center;padding:15px 0"><small>Posición '+(i+1)+' de '+steps.length+' · '+(!run.start?'En pausa':rest?'Descanso':'En movimiento')+'</small><h2 style="margin:15px 0">'+(rest?'Descanso':name)+'</h2><div style="margin:auto;display:grid;place-items:center;width:178px;height:178px;border-radius:50%;background:conic-gradient('+(rest?'#c08c32':'#22644f')+' '+remain/(rest?10:20)*100+'%,#e6efe7 0)"><div style="background:#fffdf7;border-radius:50%;width:156px;line-height:156px;font-size:48px;font-variant-numeric:tabular-nums">00:'+String(remain).padStart(2,'0')+'</div></div><p>'+(rest?'Respira y prepara la siguiente posición.':hint)+'</p><small>'+(steps[i+1]?'Siguiente · '+steps[i+1][0]:'Última posición')+'</small></div><div class="row"><button class="active" onclick="pauseRoutine()">'+(run.start?'Pausar':'Continuar')+'</button><button onclick="stopRoutine()">Terminar</button></div><p></p>'
+ box.innerHTML='<div style="text-align:center;padding:15px 0"><small>Posición '+(i+1)+' de '+steps.length+' · '+(!run.start?'En pausa':rest?'Descanso':'En movimiento')+'</small><h2 style="margin:15px 0">'+(rest?(steps[i+1]?'Prepara la siguiente':'Descanso final'):name)+'</h2>'+drawing(rest&&steps[i+1]?i+1:i,215)+'<div style="margin:auto;display:grid;place-items:center;width:178px;height:178px;border-radius:50%;background:conic-gradient('+(rest?'#c08c32':'#22644f')+' '+remain/(rest?10:20)*100+'%,#e6efe7 0)"><div style="background:#fffdf7;border-radius:50%;width:156px;line-height:156px;font-size:48px;font-variant-numeric:tabular-nums">00:'+String(remain).padStart(2,'0')+'</div></div><p>'+(rest?'Respira y prepara la siguiente posición.':hint)+'</p><small>'+(steps[i+1]?'Siguiente · '+steps[i+1][0]:'Última posición')+'</small></div><div class="row"><button class="active" onclick="pauseRoutine()">'+(run.start?'Pausar':'Continuar')+'</button><button onclick="stopRoutine()">Terminar</button></div><p></p>'
 }
 function storeRun(){
  if(run)localStorage.setItem(routineKey,JSON.stringify(run))

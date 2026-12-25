@@ -15,10 +15,29 @@ function landscape(book=false){
  ${[-1,1].map(s=>'<g transform="scale('+s+' 1)"><path fill="#efcb91" d="M0 -30L84 -43 98 1 0 11Z"/><path fill="#fff9df" d="M0 -38Q38 -62 79 -53L93 -6Q39 -11 0 9Z"/><path fill="none" stroke="#ded4b0" stroke-width="2" d="M12 -29Q43 -43 70 -42 M13 -21Q45 -35 72 -34 M14 -13Q45 -27 74 -26 M14 -5Q45 -19 76 -18"/></g>').join('')}
  <path fill="#ed7453" d="M24 -48L34 -51 39 15 33 11 28 17Z"/></g>`:''}</svg>`
 }
+const journalID='personal'
+function journalEntries(){
+ return current===journalID?all('reflection'):all('note').filter(r=>r.book===current)
+}
+function journalActions(){return `<section class="row actions"><button onclick="note(true)">${icon('mic')}Dictar</button><button onclick="note()">${icon('pen-line')}Escribir</button><label class="button">${icon('camera')}Cámara<input hidden type="file" accept="image/*" capture="environment" onchange="photo(this.files[0])"></label></section>
+ `}
 function library(){
+ const personal=current===journalID||(!current&&localStorage.getItem('selectedBook')===journalID)
+ const tab=`<button class="personalTab ${personal?'active':''}" aria-pressed="${personal}" onclick="current=journalID;show(0)">${icon('notebook-pen')}Reflexiones personales</button>`
+ return tab+libraryBody(personal)
+}
+function libraryBody(personal){
  const archived=completedBooks().filter(b=>b.archived)
  const recover=archived.length?'<button class="recover" onclick="recoverBooks()">'+icon('archive-restore')+'Recuperar libro ('+archived.length+')</button>':''
  const books=all('book').filter(b=>!b.archived),book=books.find(b=>b.id===current)||books.find(b=>b.id===localStorage.getItem('selectedBook'))||books[0]
+ if(personal){
+ current=journalID
+ localStorage.setItem('selectedBook',current)
+ const notes=journalEntries()
+ return recover+shelf(books)+`<section class="card pad forecast"><b>Mi diario personal</b><h2 style="margin-top:8px">¿Qué te ronda la cabeza hoy?</h2><p>Guarda una idea, una experiencia o algo que quieras recordar.</p></section>
+ <h2>Nueva reflexión</h2>${journalActions()}
+ <h2>Mis reflexiones · ${notes.length}</h2><article>${historyList(notes)||'<p class="card pad">Tus reflexiones aparecerán aquí por fecha.</p>'}</article>`
+ }
  if(!book)current=null
  if(!book&&archived.length)return recover+'<section class="welcome card">'+landscape(true)+'<div><h2>Todos tus libros están leídos</h2><p>Puedes consultar los apuntes en Progreso o recuperar un libro para seguir escribiendo.</p><button class="active wide" onclick="newBook()">Añadir otro libro</button><button class="wide" style="margin-top:10px" onclick="show(2)">Ver libros leídos</button></div></section>'
  if(!book)return `<section class="welcome card">${landscape(true)}<div><h2>Tu diario de lectura</h2><p>Empieza con el libro que tienes entre manos. Guarda tus ideas y descubre cuánto lees cada día.</p><button class="active wide" onclick="newBook()">${icon('plus')}Añadir mi primer libro</button></div></section>
@@ -28,15 +47,14 @@ function library(){
  const notes=all('note').filter(r=>r.book===current),records=all('pages'),mine=records.filter(r=>r.book===current)
  const today=mine.find(r=>r.day===dayKey())?.count||0
  const total=pageStats(records).totals.get(dayKey())||0
- return `${recover}<div class="row shelf"><div id="tabs">${books.map(b=>`<button aria-pressed="${current===b.id}" class="${current===b.id?'active':''}" onclick="current='${b.id}';show()"><span>${esc(b.text)}</span></button>`).join('')}</div><button aria-label="Añadir libro" onclick="newBook()">${icon('plus')}</button></div>
+ return `${recover}${shelf(books)}
  <section class="card book">
  <header>${book.cover?'<img alt="Portada" src="'+book.cover+'">':'<div class="cover"></div>'}<div><h2>${esc(book.text)}</h2><small>${esc(book.author)||'En lectura'}</small></div><button aria-label="Editar libro" onclick="newBook(true)">${icon('pencil')}</button></header>
  <button class="markRead" onclick="setRead(current,true)">${icon('check-circle')}Leído</button>
  <div class="row"><div><strong>${today} pág. hoy</strong><small>${fmt(total)} entre todos tus libros</small></div><button class="active" onclick="recordPages(current)">${icon(today?'pencil':'plus')}${today?'Editar':'Anotar'} páginas</button></div>
  ${mine.length?`<details><summary>Historial · ${fmt(pageStats(mine).total)} páginas</summary>${mine.map(r=>`<button class="line" onclick="recordPages(current,'${r.day}')"><span>${date(r.time)}</span>${r.count} pág.</button>`).join('')}</details>`:''}</section>
  <h2>Nuevo apunte</h2>
- <section class="row actions"><button onclick="note(true)">${icon('mic')}Dictar</button><button onclick="note()">${icon('pen-line')}Escribir</button><label class="button">${icon('camera')}Cámara<input hidden type="file" accept="image/*" capture="environment" onchange="photo(this.files[0])"></label></section>
- <h2>Mi diario</h2><article>${historyList(notes)||'<p class="card pad">¿Qué has aprendido hoy? Tus apuntes aparecerán aquí por fecha.</p>'}</article>`
+ ${journalActions()}<h2>Mi diario</h2><article>${historyList(notes)||'<p class="card pad">¿Qué has aprendido hoy? Tus apuntes aparecerán aquí por fecha.</p>'}</article>`
 }
 function progressView(){
  const records=all('pages'),s=pageStats(records),sessions=all('exercise'),notes=all('note')
@@ -99,3 +117,5 @@ function readNotes(panel,id){
  const notes=all('note').filter(n=>n.book===id)
  target.innerHTML=notes.map(n=>`<section><small>${date(n.time)}</small><p>${esc(n.text)}</p>${n.photo?'<img loading="lazy" alt="Foto del apunte" src="'+n.photo+'">':''}</section>`).join('')||'<p>Todavía no hay apuntes.</p>'
 }
+
+function shelf(books){return `<div class="row shelf"><div id="tabs">${books.length?'':'<button onclick="newBook()">Añadir libro</button>'}${books.map(b=>`<button aria-pressed="${current===b.id}" class="${current===b.id?'active':''}" onclick="current='${b.id}';show()"><span>${esc(b.text)}</span></button>`).join('')}</div><button aria-label="Añadir libro" onclick="newBook()">${icon('plus')}</button></div>`}

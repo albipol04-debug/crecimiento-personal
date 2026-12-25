@@ -5,13 +5,13 @@ function stopReading(){
  speechSynthesis.cancel()
 }
 function mountReader(){
- const note=all('note').find(r=>r.book===current&&r.text.trim())
+ const note=journalEntries().find(r=>r.text.trim())
  if(!note)return
  const area=document.createElement('section')
  area.style.marginTop='16px'
  view.querySelector('article').before(area)
  const play=document.createElement('button'),stop=document.createElement('button'),message=document.createElement('small')
- play.textContent='▷ Escuchar último apunte'
+ play.textContent=current===journalID?'▷ Escuchar última reflexión':'▷ Escuchar último apunte'
  stop.textContent='Detener'
  stop.hidden=true
  stop.style.display='none'
@@ -25,7 +25,7 @@ function mountReader(){
  function reset(){
  stopReading()
  stop.style.display='none';stop.hidden=true
- play.textContent='▷ Escuchar último apunte'
+ play.textContent=current===journalID?'▷ Escuchar última reflexión':'▷ Escuchar último apunte'
  message.textContent=''
  }
  stop.onclick=reset

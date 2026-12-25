@@ -10,7 +10,7 @@ req.onerror=()=>view.textContent='No se pudo abrir el almacenamiento local. Revi
 req.onsuccess=()=>{
  db=req.result
  const read=db.transaction('records').objectStore('records').getAll()
- read.onsuccess=()=>{rows=read.result;if(location.hash==='#cadera'&&!run)localStorage.setItem('stretchPlan','hips');show(location.hash==='#progreso'?2:['#ejercicios','#cadera'].includes(location.hash)?1:location.hash==='#lectura'?0:run?1:0)}
+ read.onsuccess=()=>{rows=read.result;if(location.hash==='#reflexiones')current=journalID;if(location.hash==='#cadera'&&!run)localStorage.setItem('stretchPlan','hips');show(location.hash==='#progreso'?2:['#ejercicios','#cadera'].includes(location.hash)?1:['#lectura','#reflexiones'].includes(location.hash)?0:run?1:0)}
 }
 function save(record,remove=false){
  return new Promise((resolve,reject)=>{
@@ -47,7 +47,7 @@ function show(n=page){
  view.innerHTML=heading+library()
  const selected=view.querySelector('#tabs .active')
  if(selected)$('tabs').scrollLeft=selected.offsetLeft-$('tabs').offsetLeft
- if(current)mountReader()
+ if(current===journalID)history.replaceState(null,'','#reflexiones');if(current)mountReader()
  }else if(n===1){
   view.innerHTML=heading+'<article id="pastSessions">'+sessionHistory()+'</article>'
   mountRoutine()
@@ -131,7 +131,8 @@ function newBook(editing=false){
 }
 
 function note(dictate=false,photo=''){
- editor('Nuevo apunte','<textarea rows="7" id="text" '+(photo?'':'required')+' placeholder="¿Qué has aprendido?"></textarea>'+(photo?'<img src="'+photo+'">':'')+'<p id="status"></p>',text=>save(make('note',{text,photo,book:current})))
+ const personal=current===journalID
+ editor(personal?'Nueva reflexión':'Nuevo apunte','<textarea rows="7" id="text" '+(photo?'':'required')+' placeholder="'+(personal?'Escribe lo que estás pensando…':'¿Qué has aprendido?')+'"></textarea>'+(photo?'<img src="'+photo+'">':'')+'<p id="status"></p>',text=>save(personal?make('reflection',{text,photo}):make('note',{text,photo,book:current})))
  if(!dictate&&!photo)$('text').focus()
  if(photo){
  const image=form.querySelector('img')
@@ -166,7 +167,7 @@ async function photo(file,cover=false){
 }
 function edit(id){
  const r=rows.find(x=>x.id===id)
- const isNote=r.type==='note'
+ const isNote=['note','reflection'].includes(r.type)
  editor('Editar','<textarea id="text" rows="6" '+(r.photo?'':'required')+'>'+esc(r.text)+'</textarea>',text=>save({...r,text}))
  if(isNote){personalAI.addMedia(r.photo);addReview()}
 }

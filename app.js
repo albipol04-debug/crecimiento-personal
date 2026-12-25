@@ -45,7 +45,7 @@ function show(n=page){
  const books=all('book').reverse(),book=books.find(b=>b.id===current)||books.at(-1)
  current=book?.id
  view.innerHTML='<h1>Mis libros</h1><section class="row"><div id="tabs">'+books.map(b=>'<button class="'+(current===b.id?'active':'')+'" onclick="current=\''+b.id+'\';show()">'+esc(b.text)+'</button>').join('')+'</div><button style="flex:none" aria-label="Añadir libro" onclick="newBook()">'+icon('plus')+'</button></section>'+
- (book?'<header>'+(book.cover?'<img alt="Portada" src="'+book.cover+'">':'<div class="cover"></div>')+'<div><h2>'+esc(book.text)+'</h2><small>'+esc(book.author)+'</small></div><button aria-label="Editar libro" onclick="newBook(true)">'+icon('pencil')+'</button></header><article>'+(historyList(all('note').filter(r=>r.book===current))||'<p>¿Qué has aprendido hoy?</p>')+'</article><section class="row"><button class="active" onclick="note(true)">'+icon('mic')+'Dictar</button><button onclick="note()">'+icon('pen-line')+'Escribir</button><label class="button">'+icon('scan-line')+'Foto<input hidden type="file" accept="image/*" onchange="photo(this.files[0])"></label></section>':'<header><div class="cover"></div><h2>Tu diario de lectura</h2></header><p>Añade el libro que estás leyendo para guardar tus primeras ideas.</p><button class="active" onclick="newBook()">Añadir mi primer libro</button>')
+ (book?'<header>'+(book.cover?'<img alt="Portada" src="'+book.cover+'">':'<div class="cover"></div>')+'<div><h2>'+esc(book.text)+'</h2><small>'+esc(book.author)+'</small></div><button aria-label="Editar libro" onclick="newBook(true)">'+icon('pencil')+'</button></header><article>'+(historyList(all('note').filter(r=>r.book===current))||'<p>¿Qué has aprendido hoy?</p>')+'</article><section class="row"><button class="active" onclick="note(true)">'+icon('mic')+'Dictar</button><button onclick="note()">'+icon('pen-line')+'Escribir</button><label class="button">'+icon('camera')+'Cámara<input hidden type="file" accept="image/*" capture="environment" onchange="photo(this.files[0])"></label></section>':'<header><div class="cover"></div><h2>Tu diario de lectura</h2></header><p>Añade el libro que estás leyendo para guardar tus primeras ideas.</p><button class="active" onclick="newBook()">Añadir mi primer libro</button>')
  document.querySelector('#tabs .active')?.scrollIntoView({block:'nearest',inline:'nearest'})
  }else if(n===1){
  view.innerHTML='<h1>Ejercicios</h1><label>Nombre del ejercicio<input id="exercise" placeholder="Ej. Estiramientos" oninput="timer.name=this.value;persist()"></label><div id="clock"></div><section class="row"><button class="active" onclick="toggleTimer()">'+(timer.start?'Pausar':timer.ms?'Continuar':'Iniciar')+'</button><button onclick="finish()">Guardar</button><button onclick="resetTimer()">Reiniciar</button></section><article>'+historyList(all('exercise'))+'</article>'
@@ -80,7 +80,7 @@ function newBook(editing=false){
  const old=editing?rows.find(r=>r.id===current):null
  let cover=old?.cover||''
  editor(editing?'Editar libro':'Añadir libro',`
- <label class="button" style="margin:14px 0">Elegir o fotografiar portada<input id="pick" type="file" accept="image/*" hidden></label>
+ <label class="button" style="margin:14px 0">Fotografiar portada<input id="pick" type="file" accept="image/*" capture="environment" hidden></label>
  <img id="preview" alt="Portada" style="height:85px;vertical-align:middle" hidden>
  <div id="hint" role="status"></div>
  <label>Título<input required id="text"></label>
@@ -188,4 +188,5 @@ function backup(){
  a.href=URL.createObjectURL(new Blob([JSON.stringify(rows)],{type:'application/json'}))
  a.download='mi-crecimiento.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
 }
+
 

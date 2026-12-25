@@ -1,7 +1,7 @@
-const cacheName='mi-crecimiento-v4'
+const cacheName='mi-crecimiento-v5'
 const root=self.registration.scope
 self.addEventListener('install',event=>event.waitUntil(
- caches.open(cacheName).then(cache=>cache.addAll(['./','icons.js','routine.js?v=5','pages.js','listen.js','openai.js?v=12','review.js?v=10','app.js?v=10','manifest.webmanifest','logo180.png','logo192.png','logo512.png',...Array.from({length:13},(_,i)=>'poses/'+i+'.svg')]))
+ caches.open(cacheName).then(cache=>cache.addAll(['./','icons.js','routine.js?v=5','pages.js','listen.js','openai.js?v=12','review.js?v=10','app.js?v=13','manifest.webmanifest','logo180.png','logo192.png','logo512.png',...Array.from({length:13},(_,i)=>'poses/'+i+'.svg')]))
 ))
 self.addEventListener('activate',event=>event.waitUntil(self.clients.claim()))
 self.addEventListener('fetch',event=>{
@@ -12,6 +12,7 @@ self.addEventListener('fetch',event=>{
  return await cache.match(req.mode==='navigate'?root:req)||Response.error()
  }))
 })
+
 
 
 

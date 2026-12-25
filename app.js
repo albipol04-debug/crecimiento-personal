@@ -36,6 +36,7 @@ function historyList(list){
  }).join('')
 }
 function show(n=page){
+ stopReading()
  if(!db)return
  page=n
  window.scrollTo(0,0)
@@ -55,9 +56,11 @@ function show(n=page){
  }
  if(n===1)mountRoutine()
  else mountPages(n)
+ if(n===0&&current)mountReader()
  lucide.createIcons()
 }
 function editor(title,fields,submit){
+ stopReading()
  form.innerHTML='<h2>'+title+'</h2>'+fields+'<div class="row"><button type="button" onclick="modal.close()">Cancelar</button><button class="active">Guardar</button></div>'
  modal.showModal()
  form.onsubmit=async e=>{

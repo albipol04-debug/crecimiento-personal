@@ -10,7 +10,7 @@ req.onerror=()=>view.textContent='No se pudo abrir el almacenamiento local. Revi
 req.onsuccess=()=>{
  db=req.result
  const read=db.transaction('records').objectStore('records').getAll()
- read.onsuccess=()=>{rows=read.result;show(location.hash==='#progreso'?2:location.hash==='#ejercicios'?1:location.hash==='#lectura'?0:run?1:0)}
+ read.onsuccess=()=>{rows=read.result;if(location.hash==='#cadera'&&!run)localStorage.setItem('stretchPlan','hips');show(location.hash==='#progreso'?2:['#ejercicios','#cadera'].includes(location.hash)?1:location.hash==='#lectura'?0:run?1:0)}
 }
 function save(record,remove=false){
  return new Promise((resolve,reject)=>{

@@ -10,9 +10,19 @@ const extraMoves=[
  ['Extensión de hombros','De pie, entrelaza las manos detrás de la espalda y alarga los brazos.'],
  ['Flexión de pie','Dobla suavemente las rodillas y relaja el tronco hacia delante.']
 ]
-const catalog=[...positions,...extraMoves.map(([name,hint])=>[name,null,hint])]
+const hipMoves=[
+ ['Sentadilla con apertura','Sujétate a una silla estable. Baja con las rodillas alineadas con los pies, abre suavemente las caderas y vuelve a subir.'],
+ ...['derecha','izquierda'].map(side=>['Balanceo en zancada · '+side,'Adelanta la pierna '+side+' y apoya la otra rodilla. Alterna una zancada corta con llevar la cadera atrás y estirar la pierna adelantada.']),
+ ...['derecha','izquierda'].map(side=>['Balanceo de aductores · '+side,'A cuatro apoyos, extiende la pierna '+side+' hacia el lado. Lleva la cadera atrás y vuelve despacio sin redondear la espalda.']),
+ ['Rana en antebrazos','Desde cuatro apoyos, separa las rodillas sobre una esterilla, con los pies hacia fuera. Apoya los antebrazos sin forzar la apertura.'],
+ ['Rotaciones 90/90','Siéntate con los pies separados y las manos apoyadas detrás. Gira ambas rodillas de lado a lado lentamente, sin obligarlas a tocar el suelo.'],
+ ...['derecha','izquierda'].map(side=>['Rodilla cruzada · '+side,'Boca arriba, acerca la rodilla '+side+' al pecho y guíala suavemente hacia el lado contrario. Mantén los hombros apoyados.'])
+]
+const hipPlan={type:'plan',id:'hips',text:'Apertura y movilidad de cadera',rounds:1,items:hipMoves.map((_,i)=>({pose:28+i,work:30,rest:10}))}
+
+const catalog=[...positions,...[...extraMoves,...hipMoves].map(([name,hint])=>[name,null,hint])]
 const basePlan={type:'plan',id:'base',text:'Movilidad para escalada',rounds:2,items:positions.map((_,pose)=>({pose,work:30,rest:10}))}
-const plans=()=>[all('plan').find(p=>p.id==='base')||basePlan,...all('plan').filter(p=>p.id!=='base')]
+const plans=()=>[all('plan').find(p=>p.id==='base')||basePlan,all('plan').find(p=>p.id==='hips')||hipPlan,...all('plan').filter(p=>!['base','hips'].includes(p.id))]
 const plan=()=>plans().find(p=>p.id===localStorage.getItem('stretchPlan'))||plans()[0]
 const roundSeconds=p=>p.items.reduce((s,x)=>s+x.work+x.rest,0)
 const planMs=p=>roundSeconds(p)*p.rounds*1000
@@ -27,13 +37,13 @@ function planView(){
  <details id="choose"><summary>${drawing(p.items[0].pose,60)}<span>${esc(p.text)}</span></summary>
  ${plans().map(o=>`<button class="poseLine" aria-pressed="${p.id===o.id}" onclick="choosePlan('${o.id}')"><span>${esc(o.text)}<small>${prettyTime(planMs(o)/1000)} · ${o.items.length} posiciones</small><span class="thumbs">${o.items.slice(0,4).map(x=>drawing(x.pose,54)).join('')}</span></span>${p.id===o.id?'✓':''}</button>`).join('')}
  </details>
- <div class="metrics"><div>${p.items.length}<small>Posiciones</small></div><div>${p.rounds}<small>Series</small></div><div>${prettyTime(planMs(p)/1000)}<small>Min : seg</small></div></div></div></header>
+ <div class="metrics"><div>${p.items.length}<small>Posiciones</small></div><div>${p.rounds}<small>${p.rounds===1?"Serie":"Series"}</small></div><div>${prettyTime(planMs(p)/1000)}<small>Min : seg</small></div></div></div></header>
  ${done?'<p role="status">'+(done===2?'Sesión parcial guardada.':'¡Rutina completada y guardada!')+'</p>':''}
  <button class="active wide" onclick="beginRoutine()">Empezar rutina</button>
  <div class="row planButtons"><button onclick="editPlan(true)">Editar rutina</button><button onclick="editPlan(false)">＋ Crear rutina</button></div>
  <details><summary>Ver posiciones y tiempos</summary>
  ${p.items.map(({pose,work,rest},i)=>`<div class="poseLine">${drawing(pose,64)}<span>${i+1}. ${esc(catalog[pose][0])}<small>${work} s · Descanso ${rest} s</small></span>${catalog[pose][1]?'<a aria-label="Ver vídeo" target="_blank" rel="noopener" href="'+link(catalog[pose][1])+'">↗</a>':''}</div>`).join('')}
- <small>Los enlaces abren las demostraciones de Hooper’s Beta. Muévete sin dolor y sin forzar.</small></details>`
+ <small>Muévete sin dolor y sin forzar. ${p.items.some(x=>x.pose>=28)?'Referencias de cadera · <a target="_blank" rel="noopener" href="https://health.clevelandclinic.org/hip-opening-stretches">Cleveland Clinic</a> y <a target="_blank" rel="noopener" href="https://www.fitandwell.com/exercise/flexibility/best-hip-mobility-moves">Fit&amp;Well</a>.':''}</small></details>`
 }
 let draft
 function editPlan(editing,source){
@@ -49,6 +59,7 @@ function editPlan(editing,source){
  <small>Los tiempos se aplican al añadir posiciones. También puedes cambiarlos una a una.</small>
  <button type="button" class="wide" onclick="applyTimes()">Aplicar tiempos a todas</button>
  <details id="catalog"><summary>${drawing(18,54)}<span>Añadir ejercicios</span></summary>
+ <button type="button" class="wide" onclick="const search=this.nextElementSibling;search.value=search.value==='cadera'?'':'cadera';search.oninput({target:search});this.textContent=search.value?'Ver todos los ejercicios':'Filtrar por cadera'">Filtrar por cadera</button>
  <input type="search" placeholder="Buscar por nombre" aria-label="Buscar ejercicio">
  <div id="choices">${catalog.map(([name,,hint],pose)=>`<div class="choice">
  <button class="poseLine" type="button" aria-label="Añadir ${name}" onclick="appendMove(${pose})">${drawing(pose,92)}<span>${name}<small>${hint}</small></span></button>
@@ -57,11 +68,11 @@ function editPlan(editing,source){
  <button type="button" aria-label="Sumar una repetición de ${name}" onclick="appendMove(${pose})">+</button></div></div>`).join('')}</div>
  <button type="button" class="wide" onclick="closeCatalog()">Ver mi selección</button></details>
  <h3>Mis posiciones</h3><div id="order"></div>
- ${editing?'<button type="button" class="danger" onclick="removePlan()">'+(draft.id==='base'?'Restaurar rutina original':'Eliminar rutina')+'</button>':''}
+ ${editing?'<button type="button" class="danger" onclick="removePlan()">'+(['base','hips'].includes(draft.id)?'Restaurar rutina original':'Eliminar rutina')+'</button>':''}
  <footer><b id="total" aria-live="polite"></b><div class="row"><button type="button" onclick="modal.close()">Cancelar</button><button id="savePlan" class="active">Guardar</button></div></footer>`
  $('planTitle').value=draft.text
  const normalize=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
- $('catalog').querySelector('input').oninput=e=>Array.from($('choices').children).forEach((b,i)=>b.hidden=!normalize(catalog[i][0]).includes(normalize(e.target.value)))
+ $('catalog').querySelector('input').oninput=e=>Array.from($('choices').children).forEach((b,i)=>b.hidden=!normalize(catalog[i][0]+(i>=28?' cadera':'')).includes(normalize(e.target.value)))
  $('catalog').ontoggle=()=>{if($('catalog')?.open)$('catalog').scrollIntoView({block:'start'})}
  form.oninput=updateTotal
  modal.addEventListener('close',()=>{form.oninput=null},{once:true})
@@ -77,13 +88,13 @@ function editPlan(editing,source){
  modal.showModal();modal.scrollTop=0
 }
 async function removePlan(){
- if(!confirm(draft.id==='base'?'¿Restaurar los ejercicios y tiempos originales?':'¿Eliminar esta rutina? Se conservarán tus sesiones.'))return
+ if(!confirm(['base','hips'].includes(draft.id)?'¿Restaurar los ejercicios y tiempos originales?':'¿Eliminar esta rutina? Se conservarán tus sesiones.'))return
  await save(draft,true);modal.close()
 }
 function updateTotal(){
  if(!$('rounds'))return
  draft.rounds=Number($('rounds').value)
- $('total').textContent=draft.items.length+' posiciones · '+prettyTime(planMs(draft)/1000)+' en total'
+ $('total').textContent=draft.items.length+(draft.items.length===1?' posición · ':' posiciones · ')+prettyTime(planMs(draft)/1000)+' en total'
  $('savePlan').disabled=!draft.items.length
 }
 function drawOrder(){
@@ -181,3 +192,4 @@ function saveAsCopy(){
  modal.scrollTop=0
  $('planTitle').select()
 }
+

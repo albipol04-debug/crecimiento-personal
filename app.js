@@ -50,10 +50,11 @@ function show(n=page){
  view.innerHTML='<h1>Ejercicios</h1><label>Nombre del ejercicio<input id="exercise" placeholder="Ej. Estiramientos" oninput="timer.name=this.value;persist()"></label><div id="clock"></div><section class="row"><button class="active" onclick="toggleTimer()">'+(timer.start?'Pausar':timer.ms?'Continuar':'Iniciar')+'</button><button onclick="finish()">Guardar</button><button onclick="resetTimer()">Reiniciar</button></section><article>'+historyList(all('exercise'))+'</article>'
  $('exercise').value=timer.name;tick()
  }else{
- const notes=all('note'),sessions=all('exercise'),days=new Set([...notes,...sessions].map(r=>date(r.time)))
- view.innerHTML='<h1>Progreso</h1><header><h2>'+days.size+(days.size===1?' día':' días')+' con actividad</h2></header><article><b>Lectura</b><p>'+all('book').length+(all('book').length===1?' libro':' libros')+' · '+notes.length+(notes.length===1?' apunte':' apuntes')+'</p><b>Ejercicios</b><p>'+sessions.length+(sessions.length===1?' sesión':' sesiones')+' · '+duration(sessions.reduce((a,r)=>a+r.ms,0))+'</p></article><h2>Últimos días</h2>'+[...days].sort((a,b)=>Math.max(...rows.filter(r=>date(r.time)===b).map(r=>r.time))-Math.max(...rows.filter(r=>date(r.time)===a).map(r=>r.time))).slice(0,7).map(d=>'<article><b>'+d+'</b><p>'+notes.filter(r=>date(r.time)===d).length+ ' de lectura · '+sessions.filter(r=>date(r.time)===d).length+' de ejercicio</p></article>').join('')+'<small>Datos guardados solo en este navegador. Si borras sus datos, perderás el historial.</small><p><button onclick="backup()">Descargar copia de mis datos</button></p>'
+ const notes=all('note'),sessions=all('exercise'),days=new Set([...notes,...sessions,...all('pages')].map(r=>date(r.time)))
+ view.innerHTML='<h1>Progreso</h1><header><h2>'+days.size+(days.size===1?' día':' días')+' con actividad</h2></header><article><b>Lectura</b><p>'+all('book').length+(all('book').length===1?' libro':' libros')+' · '+notes.length+(notes.length===1?' apunte':' apuntes')+'</p><b>Ejercicios</b><p>'+sessions.length+(sessions.length===1?' sesión':' sesiones')+' · '+duration(sessions.reduce((a,r)=>a+r.ms,0))+'</p></article><h2>Últimos días</h2>'+[...days].sort((a,b)=>Math.max(...rows.filter(r=>date(r.time)===b).map(r=>r.time))-Math.max(...rows.filter(r=>date(r.time)===a).map(r=>r.time))).slice(0,7).map(d=>'<article><b>'+d+'</b><p>'+notes.filter(r=>date(r.time)===d).length+' apuntes · '+all('pages').filter(r=>date(r.time)===d).reduce((a,r)=>a+r.count,0)+' pág. · '+sessions.filter(r=>date(r.time)===d).length+' de ejercicio</p></article>').join('')+'<small>Datos guardados solo en este navegador. Si borras sus datos, perderás el historial.</small><p><button onclick="backup()">Descargar copia de mis datos</button></p>'
  }
  if(n===1)mountRoutine()
+ else mountPages(n)
  lucide.createIcons()
 }
 function editor(title,fields,submit){
@@ -163,3 +164,4 @@ function backup(){
  a.href=URL.createObjectURL(new Blob([JSON.stringify(rows)],{type:'application/json'}))
  a.download='mi-crecimiento.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
 }
+

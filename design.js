@@ -18,7 +18,7 @@ function landscape(book=false){
 function library(){
  const books=all('book'),book=books.find(b=>b.id===current)||books.find(b=>b.id===localStorage.getItem('selectedBook'))||books[0]
  if(!book)return `<section class="welcome card">${landscape(true)}<div><h2>Tu diario de lectura</h2><p>Empieza con el libro que tienes entre manos. Guarda tus ideas y descubre cuánto lees cada día.</p><button class="active wide" onclick="newBook()">${icon('plus')}Añadir mi primer libro</button></div></section>
- <h2>Para empezar</h2><section class="card"><button class="line" onclick="show(1)">${icon('timer')}<span>Movilidad para escalada<small>Rutina guiada · 6 min 30 s</small></span>${icon('chevron-right')}</button><button class="line" onclick="show(2)">${icon('chart-no-axes-column-increasing')}<span>Proyección anual<small>Descubre el efecto de leer a diario</small></span>${icon('chevron-right')}</button></section>`
+ <h2>Para empezar</h2><section class="card"><button class="line" onclick="show(1)">${icon('timer')}<span>Movilidad para escalada<small>Rutina guiada · 24 min</small></span>${icon('chevron-right')}</button><button class="line" onclick="show(2)">${icon('chart-no-axes-column-increasing')}<span>Proyección anual<small>Descubre el efecto de leer a diario</small></span>${icon('chevron-right')}</button></section>`
  current=book.id
  localStorage.setItem('selectedBook',current)
  const notes=all('note').filter(r=>r.book===current),records=all('pages'),mine=records.filter(r=>r.book===current)
@@ -45,7 +45,7 @@ function progressView(){
  if(r.type==='note')v[2]++
  history.set(key,v)
  }
- return `<section class="forecast card pad"><b>${s.total?'Proyección anual':'Ejemplo · 10 páginas al día'}</b><strong>${fmt((s.average||10)*365)} <span>páginas</span></strong>
+ return `${streakCard(sessions)}<section class="forecast card pad"><b>${s.total?'Proyección anual':'Ejemplo · 10 páginas al día'}</b><strong>${fmt((s.average||10)*365)} <span>páginas</span></strong>
  <p>${s.total?'Si lees a diario las '+fmt(s.average,2)+' páginas que promedias en tus días de lectura.':'Registra tus páginas para calcular tu ritmo personal.'}</p>
  ${s.total?'<div>Con los días sin lectura desde tu primer registro, <strong>'+fmt(s.actual*365)+' pág. al año</strong>.</div>':'<button onclick="show(0)">Ir a Lectura</button>'}</section>
  <h2>Últimos 7 días</h2><section class="card pad"><strong>${fmt(values.reduce((a,b)=>a+b,0))} páginas</strong><small>Todos los libros</small>

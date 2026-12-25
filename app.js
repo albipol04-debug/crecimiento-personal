@@ -187,7 +187,7 @@ function resetTimer(){if(confirm('¿Descartar el tiempo actual?')){timer=empty()
 async function finish(){
  if(elapsed()<1000)return alert('Registra al menos un segundo.')
  if(timer.start)toggleTimer()
- try{await save(make('exercise',{text:timer.name.trim()||'Ejercicio',ms:timer.ms}));timer=empty();persist();show()}
+ try{await save(make('exercise',{routine:'free',text:timer.name.trim()||'Ejercicio',ms:timer.ms}));timer=empty();persist();show()}
  catch{alert('No se pudo guardar la sesión.')}
 }
 function backup(){
@@ -195,5 +195,3 @@ function backup(){
  a.href=URL.createObjectURL(new Blob([JSON.stringify(rows)],{type:'application/json'}))
  a.download='mi-crecimiento.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
 }
-
-

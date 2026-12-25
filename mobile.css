@@ -45,3 +45,10 @@ input,textarea{width:100%;min-width:0;appearance:none;font-family:inherit;font-s
 main{height:calc(100dvh - 92px - env(safe-area-inset-bottom));overflow-y:auto;scrollbar-width:none;padding-bottom:24px}
 #tabs{mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent);padding-inline:6px}
 @media(max-height:700px){main{padding-top:12px}h1{font-size:28px;margin-bottom:12px}.date{font-size:12px}main>h2{margin:14px 0 8px}.actions>*{min-height:60px}.actions{gap:6px}#mobility:has(>div){padding:8px 12px}#mobility>div>img{width:115px!important}#mobility>div>div{zoom:.74}#mobility>div small{font-size:12px}#mobility>div h2{font-size:19px}}
+
+.streak .row svg{color:#dc6132;width:26px;height:26px;fill:#ffddac}
+.counters{margin:18px 0}.counters strong{font-size:24px;letter-spacing:-.7px}.counters div+div{border-left:1px solid var(--rule);padding-left:18px}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:7px 2px;text-align:center;font-size:12px;color:var(--muted)}
+.week span{display:grid;place-items:center;aspect-ratio:1;width:min(100%,34px);margin:4px auto 0;background:var(--bg);border-radius:50%;font-weight:600;font-size:14px}
+.week .checked span{background:var(--accent);color:white}.week .today span{outline:2px solid #d97439;outline-offset:1px}
+.streak p{font-size:15px}.streak summary{margin-top:8px}.streak{padding-bottom:10px}.monthbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;font-size:14px}.monthbar button{font-size:22px;padding:0;width:44px}.streak details small{margin:10px 0}

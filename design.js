@@ -50,7 +50,7 @@ function progressView(){
  if(r.type==='note')v[2]++
  history.set(key,v)
  }
- return `${readShelf()}${streakCard(sessions)}<section class="forecast card pad"><b>${s.total?'Proyección anual':'Ejemplo · 10 páginas al día'}</b><strong>${fmt((s.average||10)*365)} <span>páginas</span></strong>
+ return `<h2>Constancia anual</h2><section id="annual" class="card pad">${annual()}</section><section id="readingGoal" class="card pad">${goalView()}</section>${readShelf()}${streakCard(sessions)}<section class="forecast card pad"><b>${s.total?'Proyección anual':'Ejemplo · 10 páginas al día'}</b><strong>${fmt((s.average||10)*365)} <span>páginas</span></strong>
  <p>${s.total?'Si lees a diario las '+fmt(s.average,2)+' páginas que promedias en tus días de lectura.':'Registra tus páginas para calcular tu ritmo personal.'}</p>
  ${s.total?'<div>Con los días sin lectura desde tu primer registro, <strong>'+fmt(s.actual*365)+' pág. al año</strong>.</div>':'<button onclick="show(0)">Ir a Lectura</button>'}</section>
  <h2>Últimos 7 días</h2><section class="card pad"><strong>${fmt(values.reduce((a,b)=>a+b,0))} páginas</strong><small>Todos los libros</small>

@@ -41,6 +41,7 @@ function planView(){
  ${done?'<p role="status">'+(done===2?'Sesión parcial guardada.':'¡Rutina completada y guardada!')+'</p>':''}
  <button class="active wide" onclick="beginRoutine()">Empezar rutina</button>
  <div class="row planButtons"><button onclick="editPlan(true)">Editar rutina</button><button onclick="editPlan(false)">＋ Crear rutina</button></div>
+ <button class="generate wide" onclick="generator()">Generar rutina personalizada</button>
  <details><summary>Ver posiciones y tiempos</summary>
  ${p.items.map(({pose,work,rest},i)=>`<div class="poseLine">${drawing(pose,64)}<span>${i+1}. ${esc(catalog[pose][0])}<small>${work} s · Descanso ${rest} s</small></span>${catalog[pose][1]?'<a aria-label="Ver vídeo" target="_blank" rel="noopener" href="'+link(catalog[pose][1])+'">↗</a>':''}</div>`).join('')}
  <small>Muévete sin dolor y sin forzar. ${p.items.some(x=>x.pose>=28)?'Referencias de cadera · <a target="_blank" rel="noopener" href="https://health.clevelandclinic.org/hip-opening-stretches">Cleveland Clinic</a> y <a target="_blank" rel="noopener" href="https://www.fitandwell.com/exercise/flexibility/best-hip-mobility-moves">Fit&amp;Well</a>.':''}</small></details>`
@@ -192,4 +193,3 @@ function saveAsCopy(){
  modal.scrollTop=0
  $('planTitle').select()
 }
-

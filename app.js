@@ -49,7 +49,7 @@ function show(n=page){
  if(selected)$('tabs').scrollLeft=selected.offsetLeft-$('tabs').offsetLeft
  if(current)mountReader()
  }else if(n===1){
-  view.innerHTML=heading+'<article>'+historyList(all('exercise'))+'</article>'
+  view.innerHTML=heading+'<article id="pastSessions">'+sessionHistory()+'</article>'
   mountRoutine()
  }else view.innerHTML=heading+progressView()
   const config=document.createElement('button')

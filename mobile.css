@@ -96,3 +96,5 @@ dialog footer{bottom:calc(-20px - env(safe-area-inset-bottom));z-index:2}
 #choose span{min-width:0}
 #choose summary{min-height:64px}
 #mobility .metrics{font-variant-numeric:tabular-nums}
+
+.past{margin-bottom:12px}.past .wide,.past .row{margin-top:12px}.past details{box-shadow:none;padding:0;margin:6px 0 0}.past summary{color:var(--accent);font-size:14px}.past .thumbs img{margin:0!important}.past .thumbs{gap:6px}

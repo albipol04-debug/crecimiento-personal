@@ -23,7 +23,7 @@ function mountRoutine(){
  const box=document.createElement('section')
  box.id='mobility'
  h.after(box)
- if(all('exercise').length)box.insertAdjacentHTML('afterend','<h2>Sesiones recientes</h2>')
+ box.insertAdjacentHTML('afterend','<h2 id="pastTitle">Historial de rutinas</h2>')
  previous=''
  drawRoutine()
 }
@@ -62,6 +62,7 @@ function skipPosition(){
 function drawRoutine(){
  const box=document.getElementById('mobility')
  if(!box)return
+ $('pastTitle').hidden=$('pastSessions').hidden=!!run
  if(!run){box.innerHTML=planView();return}
  const {finished,p,round,i,item,next,rest,span,remain}=routineState()
  if(finished){completeRoutine();return}
@@ -100,10 +101,10 @@ async function keepAwake(){
  }}catch{}
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)keepAwake()})
-function beginRoutine(){
+function beginRoutine(selected=plan()){
  enableSignals()
  done=false
- view.scrollTop=0;run={plan:structuredClone(plan()),start:Date.now(),ms:0,id:crypto.randomUUID()}
+ view.scrollTop=0;run={plan:structuredClone(selected),start:Date.now(),ms:0,id:crypto.randomUUID()}
  storeRun();keepAwake()
 }
 function pauseRoutine(){
@@ -124,7 +125,7 @@ async function completeRoutine(){
  const end=run.start?run.start+totalMs-run.ms:Date.now()
  const partial=!!run.skipped
  const worked=Math.max(0,totalMs-(run.jumped||0))
- await save(make('exercise',{routine:partial?'partial':'mobility',completedDay:dayKey(new Date(end)),id:run.id,text:selected.text+(partial?' · Parcial ('+run.skipped+(run.skipped===1?' posición saltada)':' posiciones saltadas)'):''),ms:worked,time:end}))
+ await save(make('exercise',{snapshot:structuredClone(selected),routine:partial?'partial':'mobility',completedDay:dayKey(new Date(end)),id:run.id,text:selected.text+(partial?' · Parcial ('+run.skipped+(run.skipped===1?' posición saltada)':' posiciones saltadas)'):''),ms:worked,time:end}))
  done=partial?2:1;run=null;lock?.release();storeRun()
  }catch{run.start=0;run.ms=planMs(run.plan||basePlan)-1000;storeRun();alert('No se pudo guardar. Libera espacio y pulsa Continuar.')}
  finally{saving=false}

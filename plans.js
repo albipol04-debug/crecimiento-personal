@@ -36,10 +36,12 @@ function planView(){
  <small>Los enlaces abren las demostraciones de Hooper’s Beta. Muévete sin dolor y sin forzar.</small></details>`
 }
 let draft
-function editPlan(editing){
+function editPlan(editing,source){
  draft=editing?structuredClone(plan()):make('plan',{text:'',rounds:1,items:[]})
+ if(source)draft=make("plan",{text:copyName(source.text),rounds:source.rounds,items:structuredClone(source.items)})
  const first=draft.items[0]||{work:30,rest:10}
  form.innerHTML=`<h2 tabindex="-1" autofocus>${editing?'Editar rutina':'Nueva rutina'}</h2>
+ ${editing?'<button class="wide" type="button" id="copyDraft" onclick="saveAsCopy()">Crear una copia</button>':''}
  <label>Nombre<input id="planTitle" maxlength="80" required placeholder="Ej. Movilidad de mañana"></label>
  <div class="row"><label>Series<input id="rounds" type="number" inputmode="numeric" min="1" max="99" required value="${draft.rounds}"></label>
  <label>Ejercicio (s)<input id="work" type="number" inputmode="numeric" min="1" max="3600" required value="${first.work}"></label>
@@ -126,4 +128,56 @@ function appendMove(pose){
 function closeCatalog(){
  $('catalog').open=false
  $('catalog').scrollIntoView({block:'start'})
+}
+
+function savedVersion(session){
+ if(session.snapshot)return session.snapshot
+ if(session.routine==='free')return null
+ const name=session.text.split(' · Parcial (')[0]
+ return plans().find(p=>p.text===name)||null
+}
+function sessionHistory(){
+ const list=all('exercise')
+ if(!list.length)return '<p class="card pad">Al terminar una rutina podrás repetirla desde aquí.</p>'
+ let day=''
+ return list.map(s=>{
+ const d=date(s.time),heading=day===d?'':'<b>'+icon('calendar-days')+d+'</b>'
+ day=d
+ const p=savedVersion(s)
+ const time=new Date(s.time).toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'})
+ return heading+`<section class="card pad past">
+ <strong>${esc(s.text)}</strong><small>${time} · ${duration(s.ms||0)}</small>
+ ${p?`<div class="thumbs">${p.items.slice(0,4).map(x=>drawing(x.pose,50)).join('')}</div>
+ <small>${p.items.length} posiciones · ${p.rounds} ${p.rounds===1?'serie':'series'} · ${prettyTime(planMs(p)/1000)}</small>
+ ${!s.snapshot?'<small>Sesión antigua. Solo está disponible la rutina actual con ese nombre.</small>':''}
+ ${s.routine==='partial'?'<small>Al repetir se incluyen las posiciones saltadas.</small>':''}
+ <button class="active wide" onclick="repeatSession('${s.id}')">${icon('rotate-ccw')}${s.snapshot?'Repetir rutina':'Repetir versión actual'}</button>`:'<small>Sesión anterior sin ejercicios guardados.</small>'}
+ <details><summary>Detalles y opciones</summary>
+ ${p?''+p.items.map((x,i)=>'<div class="poseLine">'+drawing(x.pose,55)+'<span>'+(i+1)+'. '+esc(catalog[x.pose][0])+'<small>'+x.work+' s · Descanso '+x.rest+' s</small></span></div>').join('')+'<button class="wide" onclick="copySession(\''+s.id+'\')">Guardar como nueva rutina</button>':''}
+ <div class="row"><button onclick="edit('${s.id}')">Renombrar</button><button onclick="erase('${s.id}')">Eliminar</button></div></details></section>`
+ }).join('')
+}
+function repeatSession(id){
+ if(run||saving)return
+ const p=savedVersion(rows.find(s=>s.id===id))
+ if(p)beginRoutine(p)
+}
+function copySession(id){
+ const p=savedVersion(rows.find(s=>s.id===id))
+ if(p)editPlan(false,p)
+}
+function copyName(name){
+ const root=name.slice(0,65)
+ let title=root+' · Copia',i=2
+ while(plans().some(p=>p.text.toLowerCase()===title.toLowerCase()))title=root+' · Copia '+i++
+ return title
+}
+function saveAsCopy(){
+ $('planTitle').value=copyName($('planTitle').value.trim()||draft.text)
+ draft.id=crypto.randomUUID()
+ $('copyDraft').remove()
+ form.querySelector('.danger')?.remove()
+ form.querySelector('h2').textContent='Nueva copia'
+ modal.scrollTop=0
+ $('planTitle').select()
 }

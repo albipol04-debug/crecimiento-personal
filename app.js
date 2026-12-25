@@ -65,6 +65,9 @@ function show(n=page){
 function editor(title,fields,submit){
  stopReading()
  form.innerHTML='<h2>'+title+'</h2>'+fields+'<div class="row"><button type="button" onclick="modal.close()">Cancelar</button><button class="active">Guardar</button></div>'
+ const heading=form.querySelector('h2')
+ heading.tabIndex=-1
+ heading.autofocus=true
  modal.showModal()
  form.onsubmit=async e=>{
  e.preventDefault()
@@ -131,6 +134,13 @@ function newBook(editing=false){
 
 function note(dictate=false,photo=''){
  editor('Nuevo apunte','<textarea rows="7" id="text" '+(photo?'':'required')+' placeholder="¿Qué has aprendido?"></textarea>'+(photo?'<img src="'+photo+'">':'')+'<p id="status"></p>',text=>save(make('note',{text,photo,book:current})))
+ if(!dictate&&!photo)$('text').focus()
+ if(photo){
+ const image=form.querySelector('img')
+ image.style.cssText='display:block;max-height:22dvh;margin:0 auto 12px'
+ $('text').before(image)
+ $('text').rows=4
+ }
  personalAI.addMedia(photo)
  addReview()
  if(!dictate)return

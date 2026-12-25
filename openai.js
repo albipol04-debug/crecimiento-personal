@@ -41,7 +41,8 @@ const personalAI=(()=>{
  area.innerHTML=`<label class="button">Transcribir audio con OpenAI<input type="file" hidden accept="audio/*"></label>
  ${image?'<button type="button">Leer foto con OpenAI</button>':''}
  <small style="display:block;margin:8px 0" role="status"></small>`
- field.after(area)
+ if(image)field.before(area)
+ else field.after(area)
  const msg=area.querySelector('small')
  async function insert(fn){
  if(field.readOnly)return

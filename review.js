@@ -16,6 +16,7 @@ function addReview(){
  </div>`
  form.lastElementChild.before(panel)
  const [start,copy,cancel,apply]=panel.querySelectorAll('button')
+ if(personalAI.active())start.textContent='✧ Revisar con OpenAI'
  const box=start.nextElementSibling,status=panel.querySelector('small'),manual=panel.querySelector('section')
  const [fallback,result]=panel.querySelectorAll('textarea')
  let original='',request='',session,version=0
@@ -35,6 +36,17 @@ function addReview(){
  field.readOnly=true;start.hidden=true;start.style.display='none';box.hidden=false
  status.textContent='Comprobando la IA del dispositivo…'
  result.readOnly=true
+ if(personalAI.active()){
+ status.textContent='Revisando con OpenAI…'
+ try{
+ const output=await personalAI.ask(request)
+ if(id!==version)return
+ result.value=output;apply.disabled=false
+ status.textContent='Compara la propuesta con el original.'
+ }catch(e){if(id===version){status.textContent=e.message;manual.hidden=false}}
+ finally{if(id===version)result.readOnly=false}
+ return
+ }
  try{
  const options={expectedInputs:[{type:'text',languages:['es']}],expectedOutputs:[{type:'text',languages:['es']}]}
  if(!window.LanguageModel||await Promise.race([LanguageModel.availability(options),new Promise(resolve=>setTimeout(()=>resolve('timeout'),3000))])!=='available')throw Error()
